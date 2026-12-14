@@ -339,6 +339,23 @@
     .stage { position: relative; z-index: 1; }
 
 
+
+    /* ---------- hero background (Unicorn Studio scene) ---------- */
+    body { position: relative; }
+    .hero-bg {
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 100vh; height: 100svh;
+      z-index: 0; overflow: hidden;
+    }
+    .hero-bg > div { width: 100%; height: 100%; }
+    .hero-bg::after {            /* keeps text readable and fades into the page */
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(to bottom, rgba(12,12,12,0) 55%, var(--bg) 100%);
+    }
+    .meta.top, .grid { position: relative; z-index: 1; }
+    .grid { pointer-events: none; }
+    .grid a, .grid li, .grid .lead, .grid .tag { pointer-events: auto; }
+
     /* ---------- shared for new sections ---------- */
     :root { --pad: clamp(24px, 4vw, 48px); }
     .bleed { margin-left: calc(var(--pad) * -1); margin-right: calc(var(--pad) * -1); }
@@ -400,6 +417,40 @@
       transition: color .25s ease, border-color .25s ease, transform .35s cubic-bezier(.2,.8,.2,1);
     }
     .logos li.on:hover { color: var(--accent); border-color: var(--accent); transform: translateY(-4px); }
+
+
+    /* ---------- why clients trust me ---------- */
+    .trust { padding-top: clamp(96px, 12vw, 180px); }
+    .trust-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: end; margin-bottom: clamp(32px, 4vw, 56px); }
+    .trust-head .tags { justify-content: flex-end; }
+    .trust-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; list-style: none; }
+    .trust-card {
+      --mx: 50%; --my: 50%;
+      position: relative; overflow: hidden;
+      min-height: clamp(240px, 22vw, 320px);
+      padding: 24px; border: 1px solid var(--line); border-radius: 14px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      background: radial-gradient(420px circle at var(--mx) var(--my), rgba(255,122,61,.14), transparent 60%) no-repeat;
+      background-size: 0 0;
+      transition: border-color .3s ease, transform .5s cubic-bezier(.2,.8,.2,1);
+    }
+    .trust-card:hover { background-size: 100% 100%; border-color: rgba(255,122,61,.5); transform: translateY(-6px); }
+    .trust-card .num { font-size: clamp(44px, 4.4vw, 72px); font-weight: 500; letter-spacing: -0.05em; line-height: 1; color: var(--muted); transition: color .3s ease; }
+    .trust-card:hover .num { color: var(--accent); }
+    .trust-card h3 { font-size: clamp(19px, 1.6vw, 24px); font-weight: 500; letter-spacing: -0.03em; margin-bottom: 10px; }
+    .trust-card p { color: #c9c9c4; font-size: 15px; line-height: 1.5; }
+
+    /* reveal on scroll: elements with [data-reveal] fade up, children stagger */
+    .js [data-reveal] > * { opacity: 0; transform: translateY(28px); transition: opacity .8s ease, transform .9s cubic-bezier(.2,.8,.2,1); transition-delay: calc(var(--i, 0) * 90ms); }
+    .js [data-reveal].in > * { opacity: 1; transform: none; }
+
+    @media (max-width: 1000px) { .trust-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 760px) {
+      .trust-head { grid-template-columns: 1fr; }
+      .trust-head .tags { justify-content: flex-start; }
+      .trust-grid { grid-template-columns: 1fr; }
+      .trust-card { min-height: 200px; }
+    }
 
     /* ---------- faq ---------- */
     .faq { padding-top: clamp(96px, 12vw, 180px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(32px, 5vw, 96px); }
@@ -478,6 +529,7 @@
       .card { position: relative; aspect-ratio: 16 / 10; transform: none !important; }
       .works-hint, .works-count { display: none; }
       .ticker .track { animation: none; }
+      .js [data-reveal] > * { opacity: 1 !important; transform: none !important; }
     }
     .wordmark {
       font-weight: 600;
@@ -518,6 +570,10 @@
   </style>
 </head>
 <body id="top">
+  <div class="hero-bg" aria-hidden="true"><div data-us-project="HJKVa10sftexJ7OgsOnU"></div></div>
+  <script>
+    !function(){if(!window.UnicornStudio){window.UnicornStudio={isInitialized:!1};var i=document.createElement("script");i.src="https://cdn.unicorn.studio/v1.2.3/unicornStudio.umd.js",i.async=!0,i.onload=function(){window.UnicornStudio.isInitialized||(UnicornStudio.init(),window.UnicornStudio.isInitialized=!0)},(document.head||document.body).appendChild(i)}}();
+  </script>
   <div class="meta mono top">
     <span>Design engineer<span class="hide-m"> — Paris</span></span>
     <nav class="social">
@@ -617,10 +673,18 @@
     </div>
   </section>
 
+  <section class="trust" id="trust" aria-labelledby="trust-title">
+    <div class="trust-head">
+      <div><span class="mono">(03) Why clients trust me</span><h2 class="h2" id="trust-title" style="margin-top:12px">Why clients <span class="dim">trust me.</span></h2></div>
+      <div class="tags"><span class="tag">Precise</span><span class="tag">Structured</span><span class="tag">Focused</span><span class="tag">Visual language</span></div>
+    </div>
+    <ul class="trust-grid" data-reveal><li class="trust-card" style="--i:0"><span class="num">01</span><div><h3>Design that performs</h3><p>Every layout decision serves clarity and conversion, not just looks.</p></div></li><li class="trust-card" style="--i:1"><span class="num">02</span><div><h3>Premium look &amp; feel</h3><p>A bold, clean design built around your brand, never a template with your logo on it.</p></div></li><li class="trust-card" style="--i:2"><span class="num">03</span><div><h3>No micro-management</h3><p>I ask the right questions early, then move fast. You review the work, you don&rsquo;t chase it.</p></div></li><li class="trust-card" style="--i:3"><span class="num">04</span><div><h3>Startup-minded</h3><p>I know MVPs, launches and fundraising timelines, and I work at that pace.</p></div></li></ul>
+  </section>
+
   <section class="faq" id="faq" aria-labelledby="faq-title">
     <div class="faq-head">
       <img class="faq-thumb" src="/work/placeholder-wide.jpg" alt="" loading="lazy" decoding="async">
-      <span class="mono">(03) FAQ</span>
+      <span class="mono">(04) FAQ</span>
       <h2 class="h2" id="faq-title" style="margin-top:12px">Clear answers <span class="dim">before we begin.</span></h2>
       <a class="pill" href="mailto:info@sianotte.com">Ask a question<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg></a>
     </div>
@@ -628,7 +692,7 @@
   </section>
 
   <section class="gallery bleed" id="designs" aria-label="Design gallery">
-    <div class="sec-top mono"><span>(04) Designs</span><span class="hide-m">Scroll to speed up</span><span>Studio wrap</span></div>
+    <div class="sec-top mono"><span>(05) Designs</span><span class="hide-m">Scroll to speed up</span><span>Studio wrap</span></div>
     <div class="reel" data-reel><div class="reel-track"><figure class="s4"><img src="/work/placeholder-wide.jpg" alt="" loading="lazy" decoding="async"></figure><figure class="s2"><img src="/work/placeholder-wide.jpg" alt="" loading="lazy" decoding="async"></figure><figure class="s1"><img src="/work/placeholder-wide.jpg" alt="" loading="lazy" decoding="async"></figure><figure class="s5"><img src="/work/placeholder-wide.jpg" alt="" loading="lazy" decoding="async"></figure><figure class="s3"><img src="/work/placeholder-wide.jpg" alt="" loading="lazy" decoding="async"></figure><figure class="s2"><img src="/work/placeholder-wide.jpg" alt="" loading="lazy" decoding="async"></figure><figure class="s4"><img src="/work/placeholder-wide.jpg" alt="" loading="lazy" decoding="async"></figure><figure class="s1"><img src="/work/placeholder-wide.jpg" alt="" loading="lazy" decoding="async"></figure><figure class="s5"><img src="/work/placeholder-wide.jpg" alt="" loading="lazy" decoding="async"></figure><figure class="s3"><img src="/work/placeholder-wide.jpg" alt="" loading="lazy" decoding="async"></figure><figure class="s4"><img src="/work/placeholder-wide.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure><figure class="s2"><img src="/work/placeholder-wide.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure><figure class="s1"><img src="/work/placeholder-wide.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure><figure class="s5"><img src="/work/placeholder-wide.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure><figure class="s3"><img src="/work/placeholder-wide.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure><figure class="s2"><img src="/work/placeholder-wide.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure><figure class="s4"><img src="/work/placeholder-wide.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure><figure class="s1"><img src="/work/placeholder-wide.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure><figure class="s5"><img src="/work/placeholder-wide.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure><figure class="s3"><img src="/work/placeholder-wide.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure></div></div>
     <div class="ticker bleed" aria-hidden="true"><div class="track"><span>Independent</span><span>Multidisciplinary</span><span>Design &amp; Code</span><span>E-commerce</span><span>Paris</span><span>Worldwide</span><span>Independent</span><span>Multidisciplinary</span><span>Design &amp; Code</span><span>E-commerce</span><span>Paris</span><span>Worldwide</span></div></div>
   </section>
@@ -672,6 +736,24 @@
       wm.innerHTML = wm.textContent.split('').map(function (c) {
         return '<span aria-hidden="true">' + c + '</span>';
       }).join('');
+    })();
+
+    // Reveal on scroll + cursor spotlight on trust cards
+    (function () {
+      document.documentElement.classList.add('js');
+      var els = document.querySelectorAll('[data-reveal]');
+      if (!('IntersectionObserver' in window)) { els.forEach(function (e) { e.classList.add('in'); }); return; }
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+      }, { threshold: 0.15 });
+      els.forEach(function (e) { io.observe(e); });
+      document.querySelectorAll('.trust-card').forEach(function (c) {
+        c.addEventListener('pointermove', function (ev) {
+          var r = c.getBoundingClientRect();
+          c.style.setProperty('--mx', (ev.clientX - r.left) + 'px');
+          c.style.setProperty('--my', (ev.clientY - r.top) + 'px');
+        });
+      });
     })();
 
     // Brand grid: checkerboard of filled and empty cells
