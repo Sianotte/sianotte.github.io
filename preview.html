@@ -198,8 +198,11 @@
       letter-spacing: -0.04em;
       font-weight: 500;
       max-width: none;
-      text-indent: 1.2em;
+      text-indent: 0;
     }
+    .lead-arrow { display: inline-block; width: 1em; height: .5em; margin-right: .22em; vertical-align: .14em; transition: transform .4s cubic-bezier(.2,.8,.2,1); }
+    .lead:hover .lead-arrow { transform: translateX(.08em); }
+    @media (max-width: 760px) { .lead-arrow { display: none; } }
     .sub { margin-top: 24px; max-width: 21em; font-size: clamp(17px, 1.5vw, 22px); line-height: 1.4; letter-spacing: -0.01em; color: rgba(242,242,240,.72); }
     .top { align-items: center; }
     .social { display: flex; align-items: center; gap: 10px; }
@@ -647,7 +650,7 @@
 
   <div class="grid">
     <div>
-      <p class="lead" style="margin-top:0">Websites people<br class="br-d"> stop scrolling for.</p>
+      <p class="lead" style="margin-top:0"><svg class="lead-arrow" viewBox="0 0 64 32" aria-hidden="true"><path d="M2 16H58M44 3L60 16L44 29" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="square" stroke-linejoin="miter"/></svg>Websites people<br class="br-d"> stop scrolling for.</p>
       <p class="sub">I turn brands that look ordinary into brands that look world-class, then build the website that sells them.</p>
       <div class="contacts">
         <span class="mono">Get in touch</span>
