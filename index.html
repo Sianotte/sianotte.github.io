@@ -476,8 +476,10 @@
     .js .faq-list .draw::before { top: auto; bottom: 0; }
     /* photo parallax + colour on view */
     .photo { will-change: transform; }
-    .photo img { transition: filter 1.4s ease; }
-    .photo.in img { filter: grayscale(0); }
+    .photo img { transition: filter .8s ease; }
+    .photo:hover img { filter: grayscale(0); }
+    .faq-thumb { filter: grayscale(1); transition: filter .8s ease; }
+    .faq-thumb:hover { filter: grayscale(0); }
     /* magnetic buttons */
     .pill { will-change: transform; }
     /* footer wordmark letters rise */
