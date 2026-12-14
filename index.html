@@ -215,7 +215,7 @@
     .works {
       --pad: clamp(24px, 4vw, 48px);
       position: relative;
-      height: 420vh;
+      height: 380vh;
       margin: 0 calc(var(--pad) * -1) clamp(48px, 6vw, 96px);
     }
     .works-sticky {
@@ -250,6 +250,7 @@
     .card {
       position: absolute; inset: 0;
       transform-style: preserve-3d;
+      will-change: transform, opacity;
     }
     .card a, .card .in {
       display: block; width: 100%; height: 100%;
@@ -317,7 +318,7 @@
         font-size: 17px; font-weight: 500; text-decoration: none;
         transition: background .2s ease;
       }
-      .works { height: 380vh; }
+      .works { height: 340vh; }
       .ring { --w: 80vw; }
       .stage { perspective: 700px; }
       .cta .arrow { color: var(--bg); }
@@ -386,7 +387,7 @@
           <span class="mono">Selected work</span>
           <h2 class="works-title" id="works-title">Recent projects</h2>
         </div>
-        <span class="mono works-count" aria-hidden="true"><b>01</b> / 10</span>
+        <span class="mono works-count" aria-hidden="true"><b>01</b> / 07</span>
       </div>
       <div class="stage">
         <div class="ring" data-ring>
@@ -398,9 +399,6 @@
           <div class="card"><div class="in"><img src="/work/placeholder-wide.jpg" alt="Project 05" width="1280" height="800" decoding="async"><span class="cap">Project 05.</span></div></div>
           <div class="card"><div class="in"><img src="/work/placeholder-wide.jpg" alt="Project 06" width="1280" height="800" decoding="async"><span class="cap">Project 06.</span></div></div>
           <div class="card"><div class="in"><img src="/work/placeholder-wide.jpg" alt="Project 07" width="1280" height="800" decoding="async"><span class="cap">Project 07.</span></div></div>
-          <div class="card"><div class="in"><img src="/work/placeholder-wide.jpg" alt="Project 08" width="1280" height="800" decoding="async"><span class="cap">Project 08.</span></div></div>
-          <div class="card"><div class="in"><img src="/work/placeholder-wide.jpg" alt="Project 09" width="1280" height="800" decoding="async"><span class="cap">Project 09.</span></div></div>
-          <div class="card"><div class="in"><img src="/work/placeholder-wide.jpg" alt="Project 10" width="1280" height="800" decoding="async"><span class="cap">Project 10.</span></div></div>
         </div>
       </div>
       <p class="mono works-hint">Scroll to explore</p>
@@ -446,7 +444,7 @@
       var n = cards.length;
       var step = 52;          // degrees between neighbouring cards
       var radius = 0, rise = 0;
-      var target = 0, current = 0, lastFront = -1;
+      var target = 0, current = 0, lastFront = -1, last = 0, running = false;
 
       function layout() {
         var b = ring.getBoundingClientRect();
@@ -463,15 +461,16 @@
         var p = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 0;
         target = -0.6 + p * (n - 1 + 1.2);    // position along the helix, in cards
       }
-      function frame() {
-        current += (target - current) * 0.08;
-        if (Math.abs(target - current) < 0.0005) current = target;
-        ring.style.transform = 'translateZ(' + (-radius) + 'px) rotateX(-6deg) translateY(' + (-current * rise).toFixed(2) + 'px) rotateY(' + (-current * step).toFixed(3) + 'deg)';
-        var front = 0, best = -2;
+      function frame(now) {
+        var dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
+        last = now;
+        current += (target - current) * (1 - Math.exp(-dt * 5.5));  // smooth, same feel at 60/120 Hz
+        if (Math.abs(target - current) < 0.0004) current = target;
+        ring.style.transform = 'translate3d(0,0,' + (-radius) + 'px) rotateX(-6deg) translate3d(0,' + (-current * rise).toFixed(2) + 'px,0) rotateY(' + (-current * step).toFixed(3) + 'deg)';
+        var front = Math.min(n - 1, Math.max(0, Math.round(current)));
         cards.forEach(function (c, i) {
           var d = i - current;
           var f = Math.cos(d * step * Math.PI / 180);   // 1 = facing viewer, <0 = far side
-          if (f > best) { best = f; front = i; }
           var o = f >= 0 ? 0.9 * (1 - f) * (1 - f) * 1.6 : 0.62;
           o += Math.min(0.5, Math.abs(d) * 0.04);     // fade with distance along the helix
           shades[i].style.opacity = (1 - Math.min(0.85, o)).toFixed(3);
@@ -480,13 +479,15 @@
           counter.textContent = (front + 1 < 10 ? '0' : '') + (front + 1);
           lastFront = front;
         }
-        requestAnimationFrame(frame);
+        if (current !== target) requestAnimationFrame(frame);
+        else { running = false; last = 0; }
       }
-      window.addEventListener('scroll', read, { passive: true });
-      window.addEventListener('resize', layout);
+      function kick() { if (!running) { running = true; requestAnimationFrame(frame); } }
+      window.addEventListener('scroll', function () { read(); kick(); }, { passive: true });
+      window.addEventListener('resize', function () { layout(); kick(); });
       layout();
-      current = target;
-      requestAnimationFrame(frame);
+      current = target - 0.001;
+      kick();
     })();
   </script>
 </body>
