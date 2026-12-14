@@ -260,7 +260,7 @@
       transition: transform .45s cubic-bezier(.2,.8,.2,1), box-shadow .3s ease;
       position: relative;
     }
-    .card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .card img, .card video { width: 100%; height: 100%; object-fit: cover; display: block; }
     .card .cap {
       position: absolute; inset: 0;
       display: flex; align-items: center; justify-content: center;
@@ -391,7 +391,11 @@
       </div>
       <div class="stage">
         <div class="ring" data-ring>
-          <!-- Placeholder cards: replace src, alt and caption per project -->
+          <!-- Placeholder cards: replace src, alt and caption per project.
+               A card can be an image:
+                 <img src="/work/name.jpg" alt="Brand" width="1280" height="800" decoding="async">
+               or a video (muted, loops, plays only while the card is near the front):
+                 <video src="/work/name.mp4" poster="/work/name.jpg" muted loop playsinline preload="none" aria-label="Brand"></video> -->
           <div class="card"><div class="in"><img src="/work/placeholder-wide.jpg" alt="Project 01" width="1280" height="800" decoding="async"><span class="cap">Project 01.</span></div></div>
           <div class="card"><div class="in"><img src="/work/placeholder-wide.jpg" alt="Project 02" width="1280" height="800" decoding="async"><span class="cap">Project 02.</span></div></div>
           <div class="card"><div class="in"><img src="/work/placeholder-wide.jpg" alt="Project 03" width="1280" height="800" decoding="async"><span class="cap">Project 03.</span></div></div>
@@ -441,6 +445,9 @@
       var cards = Array.prototype.slice.call(ring.children);
       var shades = cards;
       var counter = section.querySelector('.works-count b');
+      var videos = cards.map(function (c) { return c.querySelector('video'); });
+      var playing = videos.map(function () { return false; });
+      var inView = false;
       var n = cards.length;
       var step = 62;          // degrees between neighbouring cards
       var radius = 0, rise = 0;
@@ -475,6 +482,15 @@
           var o = f >= 0 ? 0.9 * (1 - f) * (1 - f) * 1.6 : 0.62;
           o += Math.min(0.5, Math.abs(d) * 0.04);     // fade with distance along the helix
           shades[i].style.opacity = (1 - Math.min(0.85, o)).toFixed(3);
+          var v = videos[i];
+          if (v) {
+            var want = inView && Math.abs(d) < 1.6 && f > 0.15;   // only cards near the front play
+            if (want && !playing[i]) {
+              if (v.preload === 'none') v.preload = 'auto';
+              var pr = v.play(); if (pr && pr.catch) pr.catch(function () {});
+              playing[i] = true;
+            } else if (!want && playing[i]) { v.pause(); playing[i] = false; }
+          }
         });
         if (front !== lastFront && counter) {
           counter.textContent = (front + 1 < 10 ? '0' : '') + (front + 1);
@@ -484,6 +500,9 @@
         else { running = false; last = 0; }
       }
       function kick() { if (!running) { running = true; requestAnimationFrame(frame); } }
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function (e) { inView = e[0].isIntersecting; kick(); }, { rootMargin: '200px 0px' }).observe(section);
+      } else { inView = true; }
       window.addEventListener('scroll', function () { read(); kick(); }, { passive: true });
       window.addEventListener('resize', function () { layout(); kick(); });
       layout();
