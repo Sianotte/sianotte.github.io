@@ -442,14 +442,14 @@
       var shades = cards;
       var counter = section.querySelector('.works-count b');
       var n = cards.length;
-      var step = 52;          // degrees between neighbouring cards
+      var step = 62;          // degrees between neighbouring cards
       var radius = 0, rise = 0;
       var target = 0, current = 0, lastFront = -1, last = 0, running = false;
 
       function layout() {
         var b = ring.getBoundingClientRect();
-        radius = Math.round(b.width * 1.05);
-        rise = Math.round(b.height * 0.78);   // vertical drop per card
+        radius = Math.round(b.width * 1.2);
+        rise = Math.round(b.height * 1.02);   // vertical drop per card
         cards.forEach(function (c, i) {
           c.style.transform = 'rotateY(' + (i * step) + 'deg) translateZ(' + radius + 'px) translateY(' + (i * rise) + 'px)';
         });
