@@ -215,7 +215,7 @@
     .works {
       --pad: clamp(24px, 4vw, 48px);
       position: relative;
-      height: 380vh;
+      height: 460vh;
       margin: 0 calc(var(--pad) * -1) clamp(48px, 6vw, 96px);
     }
     .works-sticky {
@@ -318,7 +318,7 @@
         font-size: 17px; font-weight: 500; text-decoration: none;
         transition: background .2s ease;
       }
-      .works { height: 340vh; }
+      .works { height: 400vh; }
       .ring { --w: 80vw; }
       .stage { perspective: 700px; }
       .cta .arrow { color: var(--bg); }
@@ -459,12 +459,13 @@
         var r = section.getBoundingClientRect();
         var total = section.offsetHeight - window.innerHeight;
         var p = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 0;
+        p = p * p * (3 - 2 * p);              // ease in and out at the ends
         target = -0.6 + p * (n - 1 + 1.2);    // position along the helix, in cards
       }
       function frame(now) {
         var dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
         last = now;
-        current += (target - current) * (1 - Math.exp(-dt * 5.5));  // smooth, same feel at 60/120 Hz
+        current += (target - current) * (1 - Math.exp(-dt * 3.2));  // soft inertia, same feel at 60/120 Hz
         if (Math.abs(target - current) < 0.0004) current = target;
         ring.style.transform = 'translate3d(0,0,' + (-radius) + 'px) rotateX(-6deg) translate3d(0,' + (-current * rise).toFixed(2) + 'px,0) rotateY(' + (-current * step).toFixed(3) + 'deg)';
         var front = Math.min(n - 1, Math.max(0, Math.round(current)));
