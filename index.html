@@ -142,7 +142,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/vendor/mouse-follower.min.css">
   <style>
     :root {
       --bg: #0c0c0c;
@@ -604,9 +603,28 @@
   </style>
 </head>
 <body id="top">
-  <div class="hero-bg" aria-hidden="true"><div data-us-project="HJKVa10sftexJ7OgsOnU"></div></div>
+  <div class="hero-bg" aria-hidden="true"><div data-us-project="HJKVa10sftexJ7OgsOnU" data-us-scale="0.6" data-us-dpi="1" data-us-fps="30"></div></div>
   <script>
-    !function(){if(!window.UnicornStudio){window.UnicornStudio={isInitialized:!1};var i=document.createElement("script");i.src="https://cdn.unicorn.studio/v1.2.3/unicornStudio.umd.js",i.async=!0,i.onload=function(){window.UnicornStudio.isInitialized||(UnicornStudio.init(),window.UnicornStudio.isInitialized=!0)},(document.head||document.body).appendChild(i)}}();
+    // Load the Unicorn Studio background only after the page itself has loaded, and pause it when the hero is off screen
+    window.addEventListener('load', function () {
+      var start = function () {
+        if (window.UnicornStudio) return;
+        window.UnicornStudio = { isInitialized: false };
+        var i = document.createElement('script');
+        i.src = 'https://cdn.unicorn.studio/v1.2.3/unicornStudio.umd.js'; i.async = true;
+        i.onload = function () {
+          if (UnicornStudio.isInitialized) return;
+          var r = UnicornStudio.init(); UnicornStudio.isInitialized = true;
+          var hero = document.querySelector('.hero-bg');
+          var setPaused = function (p) { (UnicornStudio.scenes || []).forEach(function (sc) { sc.paused = p; }); };
+          if (r && r.then) r.then(function () {
+            if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { setPaused(!e[0].isIntersecting); }).observe(hero);
+          });
+        };
+        document.head.appendChild(i);
+      };
+      ('requestIdleCallback' in window) ? requestIdleCallback(start, { timeout: 1500 }) : setTimeout(start, 600);
+    });
   </script>
   <div class="meta mono top">
     <span>Design engineer<span class="hide-m"> — Paris</span></span>
@@ -638,7 +656,7 @@
       <div class="works-head">
         <div>
           <span class="mono">Selected work</span>
-          <h2 class="works-title" id="works-title">Recent projects</h2>
+          <h2 class="works-title split" id="works-title">Recent projects</h2>
         </div>
         <span class="mono works-count" aria-hidden="true"><b>01</b> / 07</span>
       </div>
@@ -669,14 +687,14 @@
       <div class="about-copy">
         <h2 class="h2 split" id="about-title">Websites that look <span class="acc">premium</span> <span class="dim">and are built to sell.</span></h2>
         <p class="lede">I&rsquo;m Sia, a designer and developer since 2015. I take your brand from the first sketch to a fast, launch-ready website on Shopify or Framer. Design and build stay in one pair of hands, so nothing gets lost in translation and your site ships exactly as designed.</p>
-        <div class="stats"><div><b data-count-to="11" data-suffix="+">11+</b><span class="mono">years in design</span></div><div><b data-count-to="16">16</b><span class="mono">brands &amp; clients</span></div></div>
+        <div class="stats"><div><b data-count-to="11" data-suffix="+">11+</b><span class="mono">years in design</span></div><div><b data-count-to="17" data-count-brands>17</b><span class="mono">brands &amp; clients</span></div></div>
         <a class="pill" href="https://forms.gle/ncaiujMfgmUH1JyG9" target="_blank" rel="noopener">Start a project<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg></a>
       </div>
     </div>
     <div class="ticker bleed" aria-hidden="true"><div class="track"><span>Design Engineer</span><span>Shopify</span><span>Framer</span><span>E-commerce</span><span>Web Design</span><span>Branding</span><span>Since 2015</span><span>Paris</span><span>Design Engineer</span><span>Shopify</span><span>Framer</span><span>E-commerce</span><span>Web Design</span><span>Branding</span><span>Since 2015</span><span>Paris</span></div></div>
     <div class="logos-wrap">
-      <p class="mono logos-label">Brands &amp; clients<b>Trusted by AI companies, creative tools and growing e-commerce brands.</b></p>
-      <ul class="cloud" data-reveal><li style="--i:0">Adobe<sup>01</sup></li><li style="--i:1">Figma<sup>02</sup></li><li style="--i:2">ElevenLabs<sup>03</sup></li><li style="--i:3">Cursor<sup>04</sup></li><li style="--i:4">Replit<sup>05</sup></li><li style="--i:5">Anything<sup>06</sup></li><li style="--i:6">Fish Audio<sup>07</sup></li><li style="--i:7">Luma AI<sup>08</sup></li><li style="--i:8">Musso<sup>09</sup></li><li style="--i:9">Growfit<sup>10</sup></li><li style="--i:10">SailoTech<sup>11</sup></li><li style="--i:11">8Blocks<sup>12</sup></li><li style="--i:12">Kajimono<sup>13</sup></li><li style="--i:13">Titan Partners<sup>14</sup></li><li style="--i:14">Blissful Plans<sup>15</sup></li><li style="--i:15">Settler<sup>16</sup></li></ul>
+      <p class="mono logos-label">Brands &amp; clients<b class="split">Trusted by AI companies, creative tools and growing e-commerce brands.</b></p>
+      <ul class="cloud" data-reveal><li style="--i:0">Figma<sup>01</sup></li><li style="--i:1">Adobe<sup>02</sup></li><li style="--i:2">ElevenLabs<sup>03</sup></li><li style="--i:3">Cursor<sup>04</sup></li><li style="--i:4">Replit<sup>05</sup></li><li style="--i:5">Anything<sup>06</sup></li><li style="--i:6">Fish Audio<sup>07</sup></li><li style="--i:7">Luma AI<sup>08</sup></li><li style="--i:8">Musso<sup>09</sup></li><li style="--i:9">KIASA<sup>10</sup></li><li style="--i:10">Growfit<sup>11</sup></li><li style="--i:11">SailoTech<sup>12</sup></li><li style="--i:12">8Blocks<sup>13</sup></li><li style="--i:13">Kajimono<sup>14</sup></li><li style="--i:14">Titan Partners<sup>15</sup></li><li style="--i:15">Blissful Plans<sup>16</sup></li><li style="--i:16">Settler<sup>17</sup></li></ul>
     </div>
   </section>
 
@@ -705,8 +723,8 @@
   </section>
 
   <section class="closing" aria-label="Contact">
-    <p class="acc">Let&rsquo;s build your next website.</p>
-    <p>Premium design that sells, designed and built by one person, from first sketch to launch.</p>
+    <p class="acc split">Let&rsquo;s build your next website.</p>
+    <p class="split">Premium design that sells, designed and built by one person, from first sketch to launch.</p>
     <div class="btns">
       <a class="pill" href="https://forms.gle/ncaiujMfgmUH1JyG9" target="_blank" rel="noopener">Start a project<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg></a>
       <a class="pill" href="#top">Back to top</a>
@@ -963,8 +981,24 @@
       kick();
     })();
   </script>
-  <script src="/vendor/gsap.min.js" defer></script>
-  <script src="/vendor/mouse-follower.min.js" defer></script>
+  <script>
+    // Custom cursor: only downloaded on mouse devices without reduced motion
+    (function () {
+      if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/vendor/mouse-follower.min.css'; document.head.appendChild(css);
+      function load(src, cb) { var sc = document.createElement('script'); sc.src = src; sc.onload = cb; document.head.appendChild(sc); }
+      window.addEventListener('load', function () {
+        load('/vendor/gsap.min.js', function () {
+          load('/vendor/mouse-follower.min.js', function () {
+            MouseFollower.registerGSAP(gsap);
+            new MouseFollower({ className: 'mf-cursor -exclusion', speed: 0.55, stateDetection: { '-pointer': 'a, button, summary, .trust-card' } });
+            document.documentElement.classList.add('has-mf');
+          });
+        });
+      });
+    })();
+  </script>
   <script>
     // Custom cursor: only for mouse users who haven't asked for reduced motion
     window.addEventListener('DOMContentLoaded', function () {
