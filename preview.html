@@ -142,6 +142,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/vendor/mouse-follower.min.css">
   <style>
     :root {
       --bg: #0c0c0c;
@@ -355,6 +356,15 @@
     .meta.top, .grid { position: relative; z-index: 1; }
     .grid { pointer-events: none; }
     .grid a, .grid li, .grid .lead, .grid .tag { pointer-events: auto; }
+
+
+    /* ---------- custom cursor (Cuberto mouse-follower) ---------- */
+    .has-mf, .has-mf * { cursor: none !important; }
+    .mf-cursor.-exclusion:before { background: #fff; }
+    .mf-cursor.-text { mix-blend-mode: normal; }
+    .mf-cursor.-text:before { background: var(--fg); opacity: 1; }
+    .mf-cursor-text { color: var(--bg); font: 500 12px/1 "Geist Mono", monospace; letter-spacing: .04em; text-transform: uppercase; }
+    .mf-cursor.-pointer:before { transform: scale(.9); }
 
     /* ---------- shared for new sections ---------- */
     :root { --pad: clamp(24px, 4vw, 48px); }
@@ -643,13 +653,13 @@
                  <img src="/work/name.jpg" alt="Brand" width="1280" height="800" decoding="async">
                or a video (muted, loops, plays only while the card is near the front):
                  <video src="/work/name.mp4" poster="/work/name.jpg" muted loop playsinline preload="none" aria-label="Brand"></video> -->
-          <div class="card"><div class="in"><img src="/work/placeholder-wide.jpg" alt="Project 01" width="1280" height="800" decoding="async"><span class="cap">Project 01.</span></div></div>
-          <div class="card"><div class="in"><img src="/work/placeholder-wide.jpg" alt="Project 02" width="1280" height="800" decoding="async"><span class="cap">Project 02.</span></div></div>
-          <div class="card"><div class="in"><img src="/work/placeholder-wide.jpg" alt="Project 03" width="1280" height="800" decoding="async"><span class="cap">Project 03.</span></div></div>
-          <div class="card"><div class="in"><img src="/work/placeholder-wide.jpg" alt="Project 04" width="1280" height="800" decoding="async"><span class="cap">Project 04.</span></div></div>
-          <div class="card"><div class="in"><img src="/work/placeholder-wide.jpg" alt="Project 05" width="1280" height="800" decoding="async"><span class="cap">Project 05.</span></div></div>
-          <div class="card"><div class="in"><img src="/work/placeholder-wide.jpg" alt="Project 06" width="1280" height="800" decoding="async"><span class="cap">Project 06.</span></div></div>
-          <div class="card"><div class="in"><img src="/work/placeholder-wide.jpg" alt="Project 07" width="1280" height="800" decoding="async"><span class="cap">Project 07.</span></div></div>
+          <div class="card"><div class="in" data-cursor-text="View"><img src="/work/placeholder-wide.jpg" alt="Project 01" width="1280" height="800" decoding="async"><span class="cap">Project 01.</span></div></div>
+          <div class="card"><div class="in" data-cursor-text="View"><img src="/work/placeholder-wide.jpg" alt="Project 02" width="1280" height="800" decoding="async"><span class="cap">Project 02.</span></div></div>
+          <div class="card"><div class="in" data-cursor-text="View"><img src="/work/placeholder-wide.jpg" alt="Project 03" width="1280" height="800" decoding="async"><span class="cap">Project 03.</span></div></div>
+          <div class="card"><div class="in" data-cursor-text="View"><img src="/work/placeholder-wide.jpg" alt="Project 04" width="1280" height="800" decoding="async"><span class="cap">Project 04.</span></div></div>
+          <div class="card"><div class="in" data-cursor-text="View"><img src="/work/placeholder-wide.jpg" alt="Project 05" width="1280" height="800" decoding="async"><span class="cap">Project 05.</span></div></div>
+          <div class="card"><div class="in" data-cursor-text="View"><img src="/work/placeholder-wide.jpg" alt="Project 06" width="1280" height="800" decoding="async"><span class="cap">Project 06.</span></div></div>
+          <div class="card"><div class="in" data-cursor-text="View"><img src="/work/placeholder-wide.jpg" alt="Project 07" width="1280" height="800" decoding="async"><span class="cap">Project 07.</span></div></div>
         </div>
       </div>
       <p class="mono works-hint">Scroll to explore</p>
@@ -693,7 +703,7 @@
 
   <section class="gallery bleed" id="designs" aria-label="Design gallery">
     <div class="sec-top mono"><span>(05) Designs</span><span class="hide-m">Scroll to speed up</span><span>Studio wrap</span></div>
-    <div class="reel" data-reel><div class="reel-track"><figure class="s4"><img src="/work/placeholder-wide.jpg" alt="" loading="lazy" decoding="async"></figure><figure class="s2"><img src="/work/placeholder-wide.jpg" alt="" loading="lazy" decoding="async"></figure><figure class="s1"><img src="/work/placeholder-wide.jpg" alt="" loading="lazy" decoding="async"></figure><figure class="s5"><img src="/work/placeholder-wide.jpg" alt="" loading="lazy" decoding="async"></figure><figure class="s3"><img src="/work/placeholder-wide.jpg" alt="" loading="lazy" decoding="async"></figure><figure class="s2"><img src="/work/placeholder-wide.jpg" alt="" loading="lazy" decoding="async"></figure><figure class="s4"><img src="/work/placeholder-wide.jpg" alt="" loading="lazy" decoding="async"></figure><figure class="s1"><img src="/work/placeholder-wide.jpg" alt="" loading="lazy" decoding="async"></figure><figure class="s5"><img src="/work/placeholder-wide.jpg" alt="" loading="lazy" decoding="async"></figure><figure class="s3"><img src="/work/placeholder-wide.jpg" alt="" loading="lazy" decoding="async"></figure><figure class="s4"><img src="/work/placeholder-wide.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure><figure class="s2"><img src="/work/placeholder-wide.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure><figure class="s1"><img src="/work/placeholder-wide.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure><figure class="s5"><img src="/work/placeholder-wide.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure><figure class="s3"><img src="/work/placeholder-wide.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure><figure class="s2"><img src="/work/placeholder-wide.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure><figure class="s4"><img src="/work/placeholder-wide.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure><figure class="s1"><img src="/work/placeholder-wide.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure><figure class="s5"><img src="/work/placeholder-wide.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure><figure class="s3"><img src="/work/placeholder-wide.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure></div></div>
+    <div class="reel" data-reel data-cursor-text="Scroll"><div class="reel-track"><figure class="s4"><img src="/work/placeholder-wide.jpg" alt="" loading="lazy" decoding="async"></figure><figure class="s2"><img src="/work/placeholder-wide.jpg" alt="" loading="lazy" decoding="async"></figure><figure class="s1"><img src="/work/placeholder-wide.jpg" alt="" loading="lazy" decoding="async"></figure><figure class="s5"><img src="/work/placeholder-wide.jpg" alt="" loading="lazy" decoding="async"></figure><figure class="s3"><img src="/work/placeholder-wide.jpg" alt="" loading="lazy" decoding="async"></figure><figure class="s2"><img src="/work/placeholder-wide.jpg" alt="" loading="lazy" decoding="async"></figure><figure class="s4"><img src="/work/placeholder-wide.jpg" alt="" loading="lazy" decoding="async"></figure><figure class="s1"><img src="/work/placeholder-wide.jpg" alt="" loading="lazy" decoding="async"></figure><figure class="s5"><img src="/work/placeholder-wide.jpg" alt="" loading="lazy" decoding="async"></figure><figure class="s3"><img src="/work/placeholder-wide.jpg" alt="" loading="lazy" decoding="async"></figure><figure class="s4"><img src="/work/placeholder-wide.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure><figure class="s2"><img src="/work/placeholder-wide.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure><figure class="s1"><img src="/work/placeholder-wide.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure><figure class="s5"><img src="/work/placeholder-wide.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure><figure class="s3"><img src="/work/placeholder-wide.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure><figure class="s2"><img src="/work/placeholder-wide.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure><figure class="s4"><img src="/work/placeholder-wide.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure><figure class="s1"><img src="/work/placeholder-wide.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure><figure class="s5"><img src="/work/placeholder-wide.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure><figure class="s3"><img src="/work/placeholder-wide.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure></div></div>
     <div class="ticker bleed" aria-hidden="true"><div class="track"><span>Independent</span><span>Multidisciplinary</span><span>Design &amp; Code</span><span>E-commerce</span><span>Paris</span><span>Worldwide</span><span>Independent</span><span>Multidisciplinary</span><span>Design &amp; Code</span><span>E-commerce</span><span>Paris</span><span>Worldwide</span></div></div>
   </section>
 
@@ -891,6 +901,19 @@
       current = target - 0.001;
       kick();
     })();
+  </script>
+  <script src="/vendor/gsap.min.js" defer></script>
+  <script src="/vendor/mouse-follower.min.js" defer></script>
+  <script>
+    // Custom cursor: only for mouse users who haven't asked for reduced motion
+    window.addEventListener('DOMContentLoaded', function () {
+      if (!window.MouseFollower || !window.gsap) return;
+      if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      MouseFollower.registerGSAP(gsap);
+      new MouseFollower({ className: 'mf-cursor -exclusion', speed: 0.55, stateDetection: { '-pointer': 'a, button, summary, .logos li.on, .trust-card' } });
+      document.documentElement.classList.add('has-mf');
+    });
   </script>
 </body>
 </html>
