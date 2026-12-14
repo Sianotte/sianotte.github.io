@@ -211,6 +211,72 @@
     .wordmark span { display: inline-block; transition: transform .45s cubic-bezier(.2,.8,.2,1); }
     .wordmark span:hover { transform: translateY(-6%); }
 
+    /* Selected work: 3D ring driven by scroll */
+    .works {
+      --pad: clamp(24px, 4vw, 48px);
+      position: relative;
+      height: 340vh;
+      margin: 0 calc(var(--pad) * -1) clamp(48px, 6vw, 96px);
+    }
+    .works-sticky {
+      position: sticky; top: 0;
+      height: 100vh; height: 100svh;
+      overflow: hidden;
+      display: flex; flex-direction: column;
+      padding: var(--pad);
+    }
+    .works-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+    .works-title {
+      font-size: clamp(28px, 3.4vw, 52px);
+      font-weight: 500; letter-spacing: -0.04em; line-height: 1;
+      margin-top: 12px;
+    }
+    .works-count { font-variant-numeric: tabular-nums; }
+    .works-count b { color: var(--fg); font-weight: 500; }
+    .stage {
+      flex: 1;
+      display: flex; align-items: center; justify-content: center;
+      perspective: 1600px;
+      perspective-origin: 50% 40%;
+    }
+    .ring {
+      --w: clamp(220px, 24vw, 380px);
+      position: relative;
+      width: var(--w);
+      aspect-ratio: 4 / 5;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+    .card {
+      position: absolute; inset: 0;
+      transform-style: preserve-3d;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .card a, .card .in {
+      display: block; width: 100%; height: 100%;
+      border-radius: 14px; overflow: hidden;
+      background: #1a1a1a;
+      color: var(--fg); text-decoration: none;
+      transition: transform .45s cubic-bezier(.2,.8,.2,1), box-shadow .3s ease;
+      position: relative;
+    }
+    .card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .card .shade { position: absolute; inset: 0; background: #0c0c0c; pointer-events: none; }
+    .card .cap {
+      position: absolute; left: 12px; right: 12px; bottom: 12px;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 12px; border-radius: 999px;
+      background: rgba(12,12,12,.55);
+      -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+      font-family: "Geist Mono", ui-monospace, Menlo, monospace;
+      font-size: 11px; letter-spacing: .04em; text-transform: uppercase;
+      transition: color .2s ease;
+    }
+    .card .in:hover { transform: scale(1.04); box-shadow: 0 0 0 1px var(--accent); }
+    .card .in:hover .cap { color: var(--accent); }
+    .works-hint { text-align: center; }
+
     @keyframes pulse {
       0% { box-shadow: 0 0 0 0 rgba(198,244,50,.55); }
       70% { box-shadow: 0 0 0 8px rgba(198,244,50,0); }
@@ -218,6 +284,13 @@
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { transition: none !important; animation: none !important; }
+      .works { height: auto; }
+      .works-sticky { position: static; height: auto; }
+      .stage { perspective: none; padding: 32px 0; }
+      .ring { width: 100%; aspect-ratio: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; transform: none !important; }
+      .card { position: relative; aspect-ratio: 4 / 5; transform: none !important; }
+      .card .shade { opacity: 0 !important; }
+      .works-hint, .works-count { display: none; }
     }
     .wordmark {
       font-weight: 600;
@@ -249,6 +322,9 @@
         font-size: 17px; font-weight: 500; text-decoration: none;
         transition: background .2s ease;
       }
+      .works { height: 300vh; }
+      .ring { --w: 54vw; }
+      .stage { perspective: 900px; }
       .cta .arrow { color: var(--bg); }
       .cta:active { background: var(--accent); }
     }
@@ -308,6 +384,34 @@
 
   <a class="cta" href="https://forms.gle/ncaiujMfgmUH1JyG9" target="_blank" rel="noopener">Leave a request<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg></a>
 
+  <section class="works" aria-labelledby="works-title">
+    <div class="works-sticky">
+      <div class="works-head">
+        <div>
+          <span class="mono">Selected work</span>
+          <h2 class="works-title" id="works-title">Recent projects</h2>
+        </div>
+        <span class="mono works-count" aria-hidden="true"><b>01</b> / 10</span>
+      </div>
+      <div class="stage">
+        <div class="ring" data-ring>
+          <!-- Placeholder cards: replace src, alt and caption per project -->
+          <div class="card"><div class="in"><img src="/work/placeholder.jpg" alt="Project 01" width="720" height="900" loading="lazy" decoding="async"><span class="cap"><span>Project 01</span><span>2026</span></span><span class="shade"></span></div></div>
+          <div class="card"><div class="in"><img src="/work/placeholder.jpg" alt="Project 02" width="720" height="900" loading="lazy" decoding="async"><span class="cap"><span>Project 02</span><span>2026</span></span><span class="shade"></span></div></div>
+          <div class="card"><div class="in"><img src="/work/placeholder.jpg" alt="Project 03" width="720" height="900" loading="lazy" decoding="async"><span class="cap"><span>Project 03</span><span>2026</span></span><span class="shade"></span></div></div>
+          <div class="card"><div class="in"><img src="/work/placeholder.jpg" alt="Project 04" width="720" height="900" loading="lazy" decoding="async"><span class="cap"><span>Project 04</span><span>2026</span></span><span class="shade"></span></div></div>
+          <div class="card"><div class="in"><img src="/work/placeholder.jpg" alt="Project 05" width="720" height="900" loading="lazy" decoding="async"><span class="cap"><span>Project 05</span><span>2026</span></span><span class="shade"></span></div></div>
+          <div class="card"><div class="in"><img src="/work/placeholder.jpg" alt="Project 06" width="720" height="900" loading="lazy" decoding="async"><span class="cap"><span>Project 06</span><span>2026</span></span><span class="shade"></span></div></div>
+          <div class="card"><div class="in"><img src="/work/placeholder.jpg" alt="Project 07" width="720" height="900" loading="lazy" decoding="async"><span class="cap"><span>Project 07</span><span>2026</span></span><span class="shade"></span></div></div>
+          <div class="card"><div class="in"><img src="/work/placeholder.jpg" alt="Project 08" width="720" height="900" loading="lazy" decoding="async"><span class="cap"><span>Project 08</span><span>2026</span></span><span class="shade"></span></div></div>
+          <div class="card"><div class="in"><img src="/work/placeholder.jpg" alt="Project 09" width="720" height="900" loading="lazy" decoding="async"><span class="cap"><span>Project 09</span><span>2026</span></span><span class="shade"></span></div></div>
+          <div class="card"><div class="in"><img src="/work/placeholder.jpg" alt="Project 10" width="720" height="900" loading="lazy" decoding="async"><span class="cap"><span>Project 10</span><span>2026</span></span><span class="shade"></span></div></div>
+        </div>
+      </div>
+      <p class="mono works-hint">Scroll to explore</p>
+    </div>
+  </section>
+
   <h1 class="wordmark" aria-label="Sianotte">Sianotte</h1>
   <div class="meta mono">
     <span>&copy; 2026 Sianotte<span class="hide-m"> Design Studio</span></span>
@@ -333,6 +437,56 @@
       wm.innerHTML = wm.textContent.split('').map(function (c) {
         return '<span aria-hidden="true">' + c + '</span>';
       }).join('');
+    })();
+
+    // Selected work: rotate a 3D ring of cards with page scroll
+    (function () {
+      var section = document.querySelector('.works');
+      var ring = document.querySelector('[data-ring]');
+      if (!section || !ring) return;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var cards = Array.prototype.slice.call(ring.children);
+      var shades = cards.map(function (c) { return c.querySelector('.shade'); });
+      var counter = section.querySelector('.works-count b');
+      var n = cards.length, step = 360 / n, radius = 0;
+      var target = 0, current = 0, lastFront = -1;
+
+      function layout() {
+        var w = ring.getBoundingClientRect().width;
+        radius = Math.round((w / 2) / Math.tan(Math.PI / n) * 1.18);
+        cards.forEach(function (c, i) {
+          c.style.transform = 'rotateY(' + (i * step) + 'deg) translateZ(' + radius + 'px)';
+        });
+        read();
+      }
+      function read() {
+        var r = section.getBoundingClientRect();
+        var total = section.offsetHeight - window.innerHeight;
+        var p = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 0;
+        target = -p * (360 - step); // last card arrives at the front at the end
+      }
+      function frame() {
+        current += (target - current) * 0.09;
+        if (Math.abs(target - current) < 0.01) current = target;
+        ring.style.transform = 'translateZ(' + (-radius) + 'px) rotateX(-4deg) rotateY(' + current.toFixed(3) + 'deg)';
+        var front = 0, best = -2;
+        cards.forEach(function (c, i) {
+          var a = ((i * step + current) % 360 + 360) % 360;
+          var f = Math.cos(a * Math.PI / 180); // 1 = facing viewer
+          if (f > best) { best = f; front = i; }
+          shades[i].style.opacity = Math.min(0.8, 1.6 * (1 - Math.max(0, f))).toFixed(3);
+        });
+        if (front !== lastFront && counter) {
+          counter.textContent = (front + 1 < 10 ? '0' : '') + (front + 1);
+          lastFront = front;
+        }
+        requestAnimationFrame(frame);
+      }
+      window.addEventListener('scroll', read, { passive: true });
+      window.addEventListener('resize', layout);
+      layout();
+      current = target;
+      requestAnimationFrame(frame);
     })();
   </script>
 </body>
