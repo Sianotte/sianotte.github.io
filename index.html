@@ -770,6 +770,45 @@
         });
         lead.replaceChild(frag, node);
       });
+      // Scramble-in for the hero headline: random glyphs settle into the real letters, left to right
+      (function () {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        var words = Array.prototype.slice.call(lead.querySelectorAll('.w'));
+        if (!words.length) return;
+        var glyphs = 'abcdeghknopqrsuvxyz0123456789+=/';
+        var start = function () {
+          var cells = [];
+          words.forEach(function (w) {
+            var text = w.textContent; w.textContent = '';
+            text.split('').forEach(function (ch) {
+              var c = document.createElement('span');
+              c.textContent = ch; c.style.display = 'inline-block';
+              w.appendChild(c);
+              cells.push({ el: c, ch: ch });
+            });
+            w.dataset.text = text;
+          });
+          cells.forEach(function (c) {                       // lock each letter's width so random glyphs never shift the layout
+            c.el.style.width = c.el.getBoundingClientRect().width + 'px';
+            c.el.style.textAlign = 'center';
+            c.el.style.clipPath = 'inset(-0.4em 0 -0.4em 0)';
+          });
+          var t0 = performance.now(), per = 38, lead0 = 120, last = 0, n = cells.length;
+          function tick(now) {
+            var t = now - t0;
+            if (now - last > 45) {
+              last = now;
+              cells.forEach(function (c, i) {
+                c.el.textContent = t >= lead0 + i * per ? c.ch : glyphs[(Math.random() * glyphs.length) | 0];
+              });
+            }
+            if (t < lead0 + n * per + 60) requestAnimationFrame(tick);
+            else words.forEach(function (w) { w.textContent = w.dataset.text; });
+          }
+          requestAnimationFrame(tick);
+        };
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(start); else start();
+      })();
       var wm = document.querySelector('.wordmark');
       wm.innerHTML = wm.textContent.split('').map(function (c) {
         return '<span aria-hidden="true">' + c + '</span>';
