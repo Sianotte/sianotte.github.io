@@ -142,6 +142,31 @@
     .paper-ui b { font-weight: 500; color: var(--fg); }
     .paper-fallback { position: absolute; inset: 0; display: none; place-items: center; color: var(--muted); }
 
+
+    /* ---------- experiment 09: 3D flip-through gallery ---------- */
+    .flip { position: relative; height: calc(var(--n) * 75svh + 100svh); }
+    .flip-stick { position: sticky; top: 0; height: 100svh; overflow: hidden; perspective: 1100px; perspective-origin: 50% 35%; }
+    .flip-head { position: absolute; left: var(--pad); top: 84px; z-index: 60; display: grid; gap: 12px; max-width: 22em; }
+    .flip-head h2 { font-size: clamp(32px, 4.4vw, 64px); font-weight: 500; letter-spacing: -0.05em; line-height: .95; }
+    .flip-head h2 span { color: var(--muted); }
+    .flip-scene { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; transform: rotateX(-12deg); }
+    .flip-card {
+      position: absolute; left: 0; top: 0;
+      width: clamp(260px, 40vw, 600px); aspect-ratio: 4 / 3;
+      margin-left: calc(clamp(260px, 40vw, 600px) / -2); margin-top: calc(clamp(260px, 40vw, 600px) * -3 / 8);
+      transform-origin: 50% 0;                    /* hinged on the top edge, like a photo flipped over a clip */
+      border-radius: 6px; overflow: hidden;
+      background: #1a1a1a center / cover no-repeat;
+      box-shadow: 0 30px 60px rgba(0,0,0,.55);
+      backface-visibility: hidden; will-change: transform, opacity;
+    }
+    .flip-card.ph { display: grid; align-content: space-between; padding: 18px; }
+    .flip-card.ph span { font: 500 11px/1.3 "Geist Mono", monospace; letter-spacing: .06em; text-transform: uppercase; color: rgba(12,12,12,.7); }
+    .flip-card.ph b { font-size: clamp(24px, 2.6vw, 40px); font-weight: 500; letter-spacing: -0.04em; color: rgba(12,12,12,.85); }
+    .flip-ui { position: absolute; left: var(--pad); right: var(--pad); bottom: 24px; z-index: 60; display: flex; justify-content: space-between; }
+    .flip-ui b { font-weight: 500; color: var(--fg); }
+    @media (max-width: 760px) { .flip-card { width: 78vw; margin-left: -39vw; margin-top: calc(78vw * -3 / 8); } }
+
     .next { padding: clamp(64px, 10vw, 140px) var(--pad); display: grid; gap: 12px; }
     .next h2 { font-size: clamp(28px, 3.4vw, 48px); font-weight: 500; letter-spacing: -0.04em; color: var(--muted); }
 
@@ -223,8 +248,24 @@
     </div>
   </section>
 
-  <section class="next">
+  <!-- Experiment 08: reserved -->
+  <section class="next" id="exp-08" aria-label="Experiment 08">
     <span class="mono">Experiment 08</span>
+    <h2>Reserved for the next idea.</h2>
+  </section>
+
+  <!-- Experiment 09: 3D flip-through gallery. A stack of photos waits in depth; scrolling pulls it toward you and
+       the front photo flips up over its top edge to show the next. Swap the placeholders in FLIP_IMAGES below. -->
+  <section class="flip" id="flip" aria-label="KIASA photo stack" style="--n:6">
+    <div class="flip-stick">
+      <div class="flip-head"><span class="mono">Experiment 09 · Flip-through</span><h2>Behind <span>the launch.</span></h2></div>
+      <div class="flip-scene" aria-hidden="true"></div>
+      <div class="flip-ui"><span class="mono">Scroll</span><span class="mono"><b>01</b> / 06</span></div>
+    </div>
+  </section>
+
+  <section class="next">
+    <span class="mono">Experiment 10</span>
     <h2>Next idea goes here.</h2>
   </section>
 
@@ -588,6 +629,72 @@
     addEventListener('scroll', () => { readScroll(); kick(); }, { passive: true });
     addEventListener('resize', resize);
     readScroll(); current = target; resize();
+  </script>
+
+  <script>
+    (function () {
+      // Real images: put paths here, e.g. '/work/kiasa/photo-01.jpg' (landscape 4:3). Empty = placeholders.
+      var FLIP_IMAGES = [];
+      var TITLES = ['Moodboard', 'Photoshoot', 'Wireframes', 'Design system', 'Build', 'Launch'];
+      var PH = ['#e9dcc6,#b98d5b', '#c98a4b,#7a4a22', '#f4efe6,#cfc3ad', '#dcd6cc,#8f877b', '#f0c48a,#a86b33', '#ece7df,#a99f90'];
+
+      var section = document.getElementById('flip');
+      var scene = section.querySelector('.flip-scene');
+      var n = FLIP_IMAGES.length || TITLES.length;
+      section.style.setProperty('--n', n);
+      section.querySelector('.flip-ui .mono:last-child').innerHTML = '<b>01</b> / ' + (n < 10 ? '0' : '') + n;
+      var counter = section.querySelector('.flip-ui b');
+
+      var cards = [];
+      for (var i = 0; i < n; i++) {
+        var c = document.createElement('div');
+        c.className = 'flip-card';
+        if (FLIP_IMAGES.length) c.style.backgroundImage = 'url("' + FLIP_IMAGES[i] + '")';
+        else {
+          c.className += ' ph';
+          c.style.backgroundImage = 'linear-gradient(160deg,' + PH[i % PH.length] + ')';
+          c.innerHTML = '<span>KIASA · 0' + (i + 1) + '</span><b>' + TITLES[i % TITLES.length] + '</b>';
+        }
+        scene.appendChild(c);
+        cards.push(c);
+      }
+
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var ease = function (t) { return t * t * (3 - 2 * t); };
+      var ticking = false, last = -1;
+
+      function render() {
+        ticking = false;
+        var r = section.getBoundingClientRect();
+        var total = section.offsetHeight - window.innerHeight;
+        var p = total > 0 ? Math.max(0, Math.min(1, -r.top / total)) : 0;
+        var pos = p * (n - 0.999) - 0.25;                // which photo is on top, with the fraction in between
+        var D = Math.min(320, window.innerWidth * 0.32); // depth between photos
+        cards.forEach(function (c, i) {
+          var d = i - pos;                               // >0 waiting in the stack, 0…-1 flipping away
+          var tf, op = 1;
+          if (d >= 0) {
+            var k = reduce ? 0 : Math.min(d, 4);
+            tf = 'translate3d(0,' + (-k * 34).toFixed(1) + 'px,' + (-k * D).toFixed(1) + 'px)';
+            op = Math.max(0, 1 - Math.max(0, d - 3) );   // the far end of the stack fades into the dark
+          } else if (d > -1) {
+            var t = ease(-d);
+            tf = reduce ? 'none' : 'translate3d(0,' + (-t * 20).toFixed(1) + 'px,' + (t * 40).toFixed(1) + 'px) rotateX(' + (t * -100).toFixed(2) + 'deg) rotateZ(' + (t * (i % 2 ? 6 : -6)).toFixed(2) + 'deg)';
+            op = reduce ? 1 - t : Math.min(1, (1 - t) * 2.2);
+          } else { tf = 'none'; op = 0; }
+          c.style.transform = tf;
+          c.style.opacity = op.toFixed(3);
+          c.style.zIndex = 100 - i;
+          c.style.visibility = op <= 0.001 ? 'hidden' : 'visible';
+        });
+        var cur = Math.min(n - 1, Math.max(0, Math.ceil(pos - 0.5)));
+        if (cur !== last) { counter.textContent = (cur + 1 < 10 ? '0' : '') + (cur + 1); last = cur; }
+      }
+      function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(render); } }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll);
+      render();
+    })();
   </script>
 </body>
 </html>
