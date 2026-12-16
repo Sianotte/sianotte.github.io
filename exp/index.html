@@ -103,6 +103,30 @@
     .zoom-ui .mono { color: #f2f2f0; }
     .zoom-ui b { font-weight: 500; }
 
+
+    /* ---------- experiment 05: 3D card stack on scroll ---------- */
+    .stack { position: relative; height: calc(var(--n) * 70svh + 100svh); }
+    .stack-stick { position: sticky; top: 0; height: 100svh; overflow: hidden; perspective: 1400px; perspective-origin: 50% 40%; }
+    .stack-head { position: absolute; left: var(--pad); top: 84px; z-index: 5; display: grid; gap: 12px; max-width: 26em; }
+    .stack-head h2 { font-size: clamp(32px, 4.4vw, 64px); font-weight: 500; letter-spacing: -0.05em; line-height: .95; }
+    .stack-head h2 span { color: var(--muted); }
+    .stack-deck { position: absolute; left: 50%; top: 55%; width: 0; height: 0; transform-style: preserve-3d; will-change: transform; }
+    .stack-card {
+      position: absolute; left: 0; top: 0;
+      width: clamp(200px, 22vw, 340px); aspect-ratio: 3 / 4;
+      margin-left: calc(clamp(200px, 22vw, 340px) / -2); margin-top: calc(clamp(200px, 22vw, 340px) * -2 / 3);
+      border-radius: 14px; overflow: hidden;
+      background: #1a1a1a center / cover no-repeat;
+      box-shadow: 0 30px 60px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.06);
+      backface-visibility: visible; transform-style: preserve-3d; will-change: transform, opacity;
+    }
+    .stack-card.ph { display: grid; align-content: space-between; padding: 16px; }
+    .stack-card.ph span { font: 500 11px/1.3 "Geist Mono", monospace; letter-spacing: .06em; text-transform: uppercase; color: rgba(12,12,12,.7); }
+    .stack-card.ph b { font-size: clamp(22px, 2.2vw, 32px); font-weight: 500; letter-spacing: -0.04em; color: rgba(12,12,12,.85); }
+    .stack-ui { position: absolute; left: var(--pad); right: var(--pad); bottom: 24px; z-index: 5; display: flex; justify-content: space-between; }
+    .stack-ui b { font-weight: 500; color: var(--fg); }
+    @media (max-width: 760px) { .stack-head { top: 72px; } .stack-deck { top: 60%; } }
+
     .next { padding: clamp(64px, 10vw, 140px) var(--pad); display: grid; gap: 12px; }
     .next h2 { font-size: clamp(28px, 3.4vw, 48px); font-weight: 500; letter-spacing: -0.04em; color: var(--muted); }
 
@@ -152,8 +176,24 @@
     </div>
   </section>
 
-  <section class="next">
+  <!-- Experiment 04: reserved -->
+  <section class="next" id="exp-04" aria-label="Experiment 04">
     <span class="mono">Experiment 04</span>
+    <h2>Reserved for the next idea.</h2>
+  </section>
+
+  <!-- Experiment 05: 3D card stack. Cards fly in from the lower right corner, spin a full turn and settle into a
+       tilted deck that drifts left as you scroll. Swap the placeholders in STACK_IMAGES below for real KIASA shots. -->
+  <section class="stack" id="stack" aria-label="KIASA project highlights" style="--n:6">
+    <div class="stack-stick">
+      <div class="stack-head"><span class="mono">Experiment 05 · Card stack</span><h2>What we built <span>for KIASA.</span></h2></div>
+      <div class="stack-deck" aria-hidden="true"></div>
+      <div class="stack-ui"><span class="mono">Scroll</span><span class="mono"><b>01</b> / 06</span></div>
+    </div>
+  </section>
+
+  <section class="next">
+    <span class="mono">Experiment 06</span>
     <h2>Next idea goes here.</h2>
   </section>
 
@@ -321,6 +361,74 @@
           counter.textContent = (cur + 1 < 10 ? '0' : '') + (cur + 1);
         }; })(render);
       }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll);
+      render();
+    })();
+  </script>
+
+  <script>
+    (function () {
+      // Real images: put paths here, e.g. '/work/kiasa/card-01.jpg' (portrait 3:4). Empty = placeholders.
+      var STACK_IMAGES = [];
+      var TITLES = ['Homepage', 'Product pages', 'Configurator', 'Sector pages', 'Case studies', 'Mobile'];
+      var PH = ['#e9dcc6,#b98d5b', '#f4efe6,#cfc3ad', '#c98a4b,#7a4a22', '#dcd6cc,#8f877b', '#f0c48a,#a86b33', '#ece7df,#a99f90'];
+
+      var section = document.getElementById('stack');
+      var deck = section.querySelector('.stack-deck');
+      var n = STACK_IMAGES.length || TITLES.length;
+      section.style.setProperty('--n', n);
+      var counterWrap = section.querySelector('.stack-ui .mono:last-child');
+      counterWrap.innerHTML = '<b>01</b> / ' + (n < 10 ? '0' : '') + n;
+      var counter = counterWrap.querySelector('b');
+
+      var cards = [];
+      for (var i = 0; i < n; i++) {
+        var c = document.createElement('div');
+        c.className = 'stack-card';
+        if (STACK_IMAGES.length) c.style.backgroundImage = 'url("' + STACK_IMAGES[i] + '")';
+        else {
+          c.className += ' ph';
+          c.style.backgroundImage = 'linear-gradient(160deg,' + PH[i % PH.length] + ')';
+          c.innerHTML = '<span>KIASA · 0' + (i + 1) + '</span><b>' + TITLES[i % TITLES.length] + '</b>';
+        }
+        deck.appendChild(c);
+        cards.push(c);
+      }
+
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var ease = function (t) { return 1 - Math.pow(1 - t, 3); };
+      var clamp = function (v) { return Math.max(0, Math.min(1, v)); };
+      var ticking = false, last = -1;
+
+      function render() {
+        ticking = false;
+        var vw = window.innerWidth, vh = window.innerHeight;
+        var cw = cards[0].offsetWidth;
+        var r = section.getBoundingClientRect();
+        var total = section.offsetHeight - vh;
+        var p = reduce ? 1 : (total > 0 ? clamp(-r.top / total) : 0);
+        var gap = Math.min(cw * 0.42, vw * 0.11);              // how far apart cards sit in the deck
+        var span = 1 / (n + 0.6);                              // share of the scroll each card's flight takes
+        var settled = 0;
+        // the whole deck drifts from right to left as the stack grows
+        var drift = (1 - p) * vw * 0.15 - p * (n - 1) * gap * 0.5;   // ends with the deck centred
+        deck.style.transform = 'translate3d(' + drift.toFixed(1) + 'px,0,0)';
+        cards.forEach(function (card, i) {
+          var t = reduce ? 1 : ease(clamp((p - i * span * 0.9) / (span * 1.6)));
+          if (t >= 0.999) settled = i + 1;
+          var slotX = i * gap, slotZ = -i * 60;                // resting place in the deck
+          var x = slotX + (1 - t) * (vw * 0.7);                // enters from the right…
+          var y = (1 - t) * (vh * 0.55);                       // …and from below, the lower-right corner
+          var spin = (1 - t) * 360;                            // one full turn while flying in
+          card.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,' + slotZ + 'px) rotateY(' + (-32 + spin).toFixed(2) + 'deg) rotateX(6deg) rotateZ(' + ((1 - t) * -12).toFixed(2) + 'deg)';
+          card.style.opacity = t <= 0 ? 0 : Math.min(1, t * 3).toFixed(3);
+          card.style.zIndex = i + 1;
+        });
+        var cur = Math.max(1, settled);
+        if (cur !== last) { counter.textContent = (cur < 10 ? '0' : '') + cur; last = cur; }
+      }
+      function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(render); } }
       window.addEventListener('scroll', onScroll, { passive: true });
       window.addEventListener('resize', onScroll);
       render();
