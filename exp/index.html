@@ -201,6 +201,8 @@
     @media (prefers-reduced-motion: reduce) { .fs-track { animation: none; } }
 
     .next { padding: clamp(64px, 10vw, 140px) var(--pad); display: grid; gap: 12px; }
+    .next:has(.spacer-mark) { padding: clamp(48px, 8vw, 120px) var(--pad); overflow: hidden; }
+    .spacer-mark { font-size: clamp(36px, 11vw, 220px); font-weight: 500; letter-spacing: -0.06em; line-height: .9; color: #222220; white-space: nowrap; }
     .next h2 { font-size: clamp(28px, 3.4vw, 48px); font-weight: 500; letter-spacing: -0.04em; color: var(--muted); }
 
     @media (max-width: 760px) {
@@ -223,21 +225,20 @@
     <div class="trail-copy">
       <p class="mono">Case study · Shopify redesign</p>
       <h1>KIASA</h1>
-      <p>[Placeholder] One line on what the project was and what changed for the brand.</p>
+      <p>A new Shopify store for a UK infrared heating brand: 69 pages, product configurators and 28 case studies, launched in September 2026.</p>
     </div>
     <div class="trail-meta">
       <div><span class="mono">Client</span><b>KIASA UK</b></div>
-      <div><span class="mono">Services</span><b>[Placeholder]</b></div>
+      <div><span class="mono">Services</span><b>Web design, Shopify development</b></div>
       <div><span class="mono">Platform</span><b>Shopify</b></div>
-      <div><span class="mono">Year</span><b>[Placeholder]</b></div>
+      <div><span class="mono">Year</span><b>2026</b></div>
     </div>
     <span class="mono hint">Move your cursor</span>
   </section>
 
   <!-- Experiment 02: reserved, idea to come -->
   <section class="next" id="exp-02" aria-label="Experiment 02">
-    <span class="mono">Experiment 02</span>
-    <h2>Reserved for the next idea.</h2>
+    <p class="spacer-mark" aria-hidden="true">Sianotte Design</p>
   </section>
 
   <!-- Experiment 03: zoom reveal. Each scroll step zooms the current shot and opens the next one from the centre.
@@ -251,15 +252,14 @@
 
   <!-- Experiment 04: reserved -->
   <section class="next" id="exp-04" aria-label="Experiment 04">
-    <span class="mono">Experiment 04</span>
-    <h2>Reserved for the next idea.</h2>
+    <p class="spacer-mark" aria-hidden="true">Sianotte Design</p>
   </section>
 
   <!-- Experiment 05: 3D card stack. Cards fly in from the lower right corner, spin a full turn and settle into a
        tilted deck that drifts left as you scroll. Swap the placeholders in STACK_IMAGES below for real KIASA shots. -->
   <section class="stack" id="stack" aria-label="KIASA project highlights" style="--n:6">
     <div class="stack-stick">
-      <div class="stack-head"><span class="mono">Experiment 05 · Card stack</span><h2>What we built <span>for KIASA.</span></h2></div>
+      <div class="stack-head"><span class="mono">Experiment 05 · Card stack</span><h2>69 pages, <span>one system.</span></h2></div>
       <div class="stack-deck" aria-hidden="true"></div>
       <div class="stack-ui"><span class="mono">Scroll</span><span class="mono"><b>01</b> / 06</span></div>
     </div>
@@ -267,15 +267,14 @@
 
   <!-- Experiment 06: reserved -->
   <section class="next" id="exp-06" aria-label="Experiment 06">
-    <span class="mono">Experiment 06</span>
-    <h2>Reserved for the next idea.</h2>
+    <p class="spacer-mark" aria-hidden="true">Sianotte Design</p>
   </section>
 
   <!-- Experiment 07: 3D paper posters. A column of images flows up with scroll and bends and twists like paper
        (WebGL, three.js). Swap the placeholders in PAPER_IMAGES below for real KIASA shots. -->
   <section class="paper" id="paper" aria-label="KIASA visuals" style="--n:7">
     <div class="paper-stick">
-      <div class="paper-head"><span class="mono">Experiment 07 · Paper scroll</span><h2>Details <span>that sell the heat.</span></h2></div>
+      <div class="paper-head"><span class="mono">Experiment 07 · Paper scroll</span><h2>Heat you can <span>see before you buy.</span></h2></div>
       <div class="paper-fallback mono">3D needs WebGL</div>
       <div class="paper-ui"><span class="mono">Scroll</span><span class="mono"><b>01</b> / 07</span></div>
     </div>
@@ -283,15 +282,14 @@
 
   <!-- Experiment 08: reserved -->
   <section class="next" id="exp-08" aria-label="Experiment 08">
-    <span class="mono">Experiment 08</span>
-    <h2>Reserved for the next idea.</h2>
+    <p class="spacer-mark" aria-hidden="true">Sianotte Design</p>
   </section>
 
   <!-- Experiment 09: 3D flip-through gallery. A stack of photos waits in depth; scrolling pulls it toward you and
        the front photo flips up over its top edge to show the next. Swap the placeholders in FLIP_IMAGES below. -->
   <section class="flip" id="flip" aria-label="KIASA photo stack" style="--n:6">
     <div class="flip-stick">
-      <div class="flip-head"><span class="mono">Experiment 09 · Flip-through</span><h2>Behind <span>the launch.</span></h2></div>
+      <div class="flip-head"><span class="mono">Experiment 09 · Flip-through</span><h2>From brief <span>to launch.</span></h2></div>
       <div class="flip-scene" aria-hidden="true"></div>
       <div class="flip-ui"><span class="mono">Scroll</span><span class="mono"><b>01</b> / 06</span></div>
     </div>
@@ -299,8 +297,7 @@
 
   <!-- Experiment 10: reserved -->
   <section class="next" id="exp-10" aria-label="Experiment 10">
-    <span class="mono">Experiment 10</span>
-    <h2>Reserved for the next idea.</h2>
+    <p class="spacer-mark" aria-hidden="true">Sianotte Design</p>
   </section>
 
   <!-- Experiment 11: flip scroll. A card in the middle turns 90° edge-on, swaps to the next shot while it is
