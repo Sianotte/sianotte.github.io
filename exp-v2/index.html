@@ -432,7 +432,8 @@
   <script>
     (function () {
       // Real images: put paths here, e.g. '/work/kiasa/wide-01.jpg' (landscape works best). Empty = placeholders.
-      var ZOOM_IMAGES = [];
+      var ZOOM_IMAGES = ['/work/kiasa/zoom-01.jpg', '/work/kiasa/zoom-02.jpg', '/work/kiasa/zoom-03.jpg', '/work/kiasa/zoom-04.jpg', '/work/kiasa/zoom-05.jpg'];
+      ZOOM_IMAGES.forEach(function (src) { var i = new Image(); i.src = src; });
       var LABELS = ['Hero', 'Product page', 'Configurator', 'Case studies', 'Mobile'];
       var PH = ['#e9dcc6,#b98d5b', '#c98a4b,#7a4a22', '#f4efe6,#cfc3ad', '#dcd6cc,#8f877b', '#f0c48a,#a86b33'];
 
