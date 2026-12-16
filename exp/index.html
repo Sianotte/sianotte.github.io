@@ -167,6 +167,37 @@
     .flip-ui b { font-weight: 500; color: var(--fg); }
     @media (max-width: 760px) { .flip-card { width: 78vw; margin-left: -39vw; margin-top: calc(78vw * -3 / 8); } }
 
+
+    /* ---------- experiment 11: flip scroll with running text ---------- */
+    .fs { position: relative; height: calc(var(--n) * 90svh + 100svh); }
+    .fs-stick { position: sticky; top: 0; height: 100svh; overflow: hidden; display: grid; place-items: center; perspective: 1200px; }
+    .fs-rows { position: absolute; inset: 0; display: grid; align-content: center; gap: clamp(4px, 1vw, 12px); z-index: 0; pointer-events: none; }
+    .fs-row { overflow: hidden; height: clamp(56px, 9vw, 140px); }
+    .fs-slide { height: 100%; will-change: transform, opacity; }
+    .fs-track {
+      display: flex; width: max-content; white-space: nowrap;
+      font-size: clamp(56px, 9vw, 140px); font-weight: 500; letter-spacing: -0.05em; line-height: 1;
+      color: #2a2a28; animation: fs-run 28s linear infinite;
+    }
+    .fs-row:nth-child(2) .fs-track { animation-direction: reverse; color: #3a3a37; }
+    .fs-track span { padding-right: .35em; }
+    @keyframes fs-run { to { transform: translateX(-50%); } }
+    .fs-card {
+      position: relative; z-index: 2;
+      width: clamp(220px, 24vw, 360px); aspect-ratio: 3 / 4;
+      border-radius: 16px; overflow: hidden;
+      background: #1a1a1a center / cover no-repeat;
+      box-shadow: 0 40px 80px rgba(0,0,0,.55);
+      will-change: transform;
+    }
+    .fs-card.ph { display: grid; align-content: space-between; padding: 18px; }
+    .fs-card.ph span { font: 500 11px/1.3 "Geist Mono", monospace; letter-spacing: .06em; text-transform: uppercase; color: rgba(12,12,12,.7); }
+    .fs-card.ph b { font-size: clamp(26px, 2.6vw, 40px); font-weight: 500; letter-spacing: -0.04em; color: rgba(12,12,12,.85); }
+    .fs-head { position: absolute; left: var(--pad); top: 84px; z-index: 3; }
+    .fs-ui { position: absolute; left: var(--pad); right: var(--pad); bottom: 24px; z-index: 3; display: flex; justify-content: space-between; }
+    .fs-ui b { font-weight: 500; color: var(--fg); }
+    @media (prefers-reduced-motion: reduce) { .fs-track { animation: none; } }
+
     .next { padding: clamp(64px, 10vw, 140px) var(--pad); display: grid; gap: 12px; }
     .next h2 { font-size: clamp(28px, 3.4vw, 48px); font-weight: 500; letter-spacing: -0.04em; color: var(--muted); }
 
@@ -264,8 +295,30 @@
     </div>
   </section>
 
-  <section class="next">
+  <!-- Experiment 10: reserved -->
+  <section class="next" id="exp-10" aria-label="Experiment 10">
     <span class="mono">Experiment 10</span>
+    <h2>Reserved for the next idea.</h2>
+  </section>
+
+  <!-- Experiment 11: flip scroll. A card in the middle turns 90° edge-on, swaps to the next shot while it is
+       invisible, and turns back; the running text behind it slides out and in with each step.
+       Swap the placeholders in FS_IMAGES below. -->
+  <section class="fs" id="fs" aria-label="KIASA project steps" style="--n:5">
+    <div class="fs-stick">
+      <div class="fs-rows" aria-hidden="true">
+        <div class="fs-row"><div class="fs-slide"><div class="fs-track"></div></div></div>
+        <div class="fs-row"><div class="fs-slide"><div class="fs-track"></div></div></div>
+        <div class="fs-row"><div class="fs-slide"><div class="fs-track"></div></div></div>
+      </div>
+      <span class="mono fs-head">Experiment 11 · Flip scroll</span>
+      <div class="fs-card"></div>
+      <div class="fs-ui"><span class="mono">Scroll</span><span class="mono"><b>01</b> / 05</span></div>
+    </div>
+  </section>
+
+  <section class="next">
+    <span class="mono">Experiment 12</span>
     <h2>Next idea goes here.</h2>
   </section>
 
@@ -689,6 +742,75 @@
         });
         var cur = Math.min(n - 1, Math.max(0, Math.ceil(pos - 0.5)));
         if (cur !== last) { counter.textContent = (cur + 1 < 10 ? '0' : '') + (cur + 1); last = cur; }
+      }
+      function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(render); } }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll);
+      render();
+    })();
+  </script>
+
+  <script>
+    (function () {
+      // Real images: put paths here, e.g. '/work/kiasa/flip-01.jpg' (portrait 3:4). Empty = placeholders.
+      var FS_IMAGES = [];
+      var TITLES = ['Homepage', 'Products', 'Configurator', 'Case studies', 'Mobile'];
+      var PH = ['#e9dcc6,#b98d5b', '#c98a4b,#7a4a22', '#f4efe6,#cfc3ad', '#f0c48a,#a86b33', '#dcd6cc,#8f877b'];
+
+      var section = document.getElementById('fs');
+      var card = section.querySelector('.fs-card');
+      var slides = Array.prototype.slice.call(section.querySelectorAll('.fs-slide'));
+      var tracks = Array.prototype.slice.call(section.querySelectorAll('.fs-track'));
+      var n = FS_IMAGES.length || TITLES.length;
+      section.style.setProperty('--n', n);
+      section.querySelector('.fs-ui .mono:last-child').innerHTML = '<b>01</b> / ' + (n < 10 ? '0' : '') + n;
+      var counter = section.querySelector('.fs-ui b');
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      function setContent(i) {
+        card.className = 'fs-card';
+        card.innerHTML = '';
+        if (FS_IMAGES.length) card.style.backgroundImage = 'url("' + FS_IMAGES[i] + '")';
+        else {
+          card.className += ' ph';
+          card.style.backgroundImage = 'linear-gradient(160deg,' + PH[i % PH.length] + ')';
+          card.innerHTML = '<span>KIASA · 0' + (i + 1) + '</span><b>' + TITLES[i % TITLES.length] + '</b>';
+        }
+        var word = TITLES[i % TITLES.length];
+        var run = '';
+        for (var k = 0; k < 8; k++) run += '<span>' + word + ' ·</span>';
+        tracks.forEach(function (t) { t.innerHTML = run + run; });   // doubled so the loop is seamless
+        counter.textContent = (i + 1 < 10 ? '0' : '') + (i + 1);
+      }
+
+      var shown = -1, ticking = false;
+      var ease = function (t) { return t * t * (3 - 2 * t); };
+      function render() {
+        ticking = false;
+        var r = section.getBoundingClientRect();
+        var total = section.offsetHeight - window.innerHeight;
+        var p = total > 0 ? Math.max(0, Math.min(1, -r.top / total)) : 0;
+        var pos = p * (n - 1);
+        var step = Math.min(n - 2, Math.floor(pos));
+        var f = Math.max(0, Math.min(1, (pos - step - 0.25) / 0.5));   // hold, flip, hold within each step
+        if (pos >= n - 1) { step = n - 2; f = 1; }
+        var idx = f < 0.5 ? step : step + 1;
+        if (idx !== shown) { setContent(idx); shown = idx; }
+        if (reduce) { card.style.transform = 'none'; slides.forEach(function (sl) { sl.style.transform = 'none'; sl.style.opacity = 1; }); return; }
+        var rot, ty, op;
+        if (f < 0.5) {                       // out: card turns edge-on, text slides up
+          var a = ease(f * 2);
+          rot = a * 90; ty = -a * 100; op = 1 - a;
+        } else {                             // in: new card turns back, new text rises from below
+          var b = ease((f - 0.5) * 2);
+          rot = -90 + b * 90; ty = (1 - b) * 100; op = b;
+        }
+        card.style.transform = 'rotateY(' + rot.toFixed(2) + 'deg)';
+        slides.forEach(function (sl, k) {
+          sl.style.transform = 'translateY(' + ty.toFixed(1) + '%)';
+          sl.style.opacity = op.toFixed(3);
+          sl.style.transitionDelay = (k * 40) + 'ms';
+        });
       }
       function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(render); } }
       window.addEventListener('scroll', onScroll, { passive: true });
