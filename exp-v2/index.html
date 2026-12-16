@@ -310,7 +310,7 @@
         <div class="fs-row"><div class="fs-slide"><div class="fs-track"></div></div></div>
         <div class="fs-row"><div class="fs-slide"><div class="fs-track"></div></div></div>
       </div>
-      <span class="mono fs-head">11 · The pages</span>
+      <span class="mono fs-head">11 · On mobile</span>
       <div class="fs-card"></div>
       <div class="fs-ui"><span class="mono">Scroll</span><span class="mono"><b>01</b> / 05</span></div>
     </div>
@@ -325,7 +325,7 @@
         <div class="fs-row"><div class="fs-slide"><div class="fs-track"></div></div></div>
         <div class="fs-row"><div class="fs-slide"><div class="fs-track"></div></div></div>
       </div>
-      <span class="mono fs-head">12 · On every screen</span>
+      <span class="mono fs-head">12 · On desktop</span>
       <div class="fs-card"></div>
       <div class="fs-ui"><span class="mono">Scroll</span><span class="mono"><b>01</b> / 05</span></div>
     </div>
@@ -510,8 +510,9 @@
   <script>
     (function () {
       // Real images: put paths here, e.g. '/work/kiasa/card-01.jpg' (portrait 3:4). Empty = placeholders.
-      var STACK_IMAGES = [];
-      var TITLES = ['Homepage', 'Product pages', 'Configurator', 'Sector pages', 'Case studies', 'Mobile'];
+      var STACK_IMAGES = ['/work/kiasa/stack-01.jpg', '/work/kiasa/stack-02.jpg', '/work/kiasa/stack-03.jpg', '/work/kiasa/stack-04.jpg', '/work/kiasa/stack-05.jpg', '/work/kiasa/stack-06.jpg'];
+      STACK_IMAGES.forEach(function (src) { var i = new Image(); i.src = src; });
+      var TITLES = ['Hot yoga', 'Pilates', 'Wellness', 'Global experience', 'Studio partners', 'Yoga Balance Panel'];
       var PH = ['#e9dcc6,#b98d5b', '#f4efe6,#cfc3ad', '#c98a4b,#7a4a22', '#dcd6cc,#8f877b', '#f0c48a,#a86b33', '#ece7df,#a99f90'];
 
       var section = document.getElementById('stack');
@@ -579,7 +580,7 @@
     import * as THREE from '/vendor/three.module.min.js';
 
     // Real images: put paths here, e.g. '/work/kiasa/paper-01.jpg' (portrait 3:4). Empty = placeholders.
-    const PAPER_IMAGES = [];
+    const PAPER_IMAGES = ['/work/kiasa/paper-01.jpg', '/work/kiasa/paper-02.jpg', '/work/kiasa/paper-03.jpg', '/work/kiasa/paper-04.jpg', '/work/kiasa/paper-05.jpg', '/work/kiasa/paper-06.jpg', '/work/kiasa/paper-07.jpg'];
     const TITLES = ['IKON Balance', 'Studio install', 'Heater close-up', 'Colourways', 'Product page', 'Spec sheet', 'Mobile'];
     const PH = [['#e9dcc6','#b98d5b'], ['#f4efe6','#cfc3ad'], ['#c98a4b','#7a4a22'], ['#dcd6cc','#8f877b'], ['#f0c48a','#a86b33'], ['#ece7df','#a99f90'], ['#d8b48a','#6e4b2a']];
 
@@ -702,8 +703,9 @@
   <script>
     (function () {
       // Real images: put paths here, e.g. '/work/kiasa/photo-01.jpg' (landscape 4:3). Empty = placeholders.
-      var FLIP_IMAGES = [];
-      var TITLES = ['Moodboard', 'Photoshoot', 'Wireframes', 'Design system', 'Build', 'Launch'];
+      var FLIP_IMAGES = ['/work/kiasa/flipthru-01.jpg', '/work/kiasa/flipthru-02.jpg', '/work/kiasa/flipthru-03.jpg', '/work/kiasa/flipthru-04.jpg', '/work/kiasa/flipthru-05.jpg', '/work/kiasa/flipthru-06.jpg'];
+      FLIP_IMAGES.forEach(function (src) { var i = new Image(); i.src = src; });
+      var TITLES = ['Moodboard', 'Colour system', 'Brand identity', 'Website design', 'Packaging', 'Launch'];
       var PH = ['#e9dcc6,#b98d5b', '#c98a4b,#7a4a22', '#f4efe6,#cfc3ad', '#dcd6cc,#8f877b', '#f0c48a,#a86b33', '#ece7df,#a99f90'];
 
       var section = document.getElementById('flip');
@@ -768,6 +770,7 @@
   <script>
     function initFlip(id, opts) {
       var FS_IMAGES = opts.images;
+      FS_IMAGES.forEach(function (src) { var i = new Image(); i.src = src; });   // preload so the swap at 90° never shows an empty card
       var TITLES = opts.titles;
       var PH = ['#e9dcc6,#b98d5b', '#c98a4b,#7a4a22', '#f4efe6,#cfc3ad', '#f0c48a,#a86b33', '#dcd6cc,#8f877b'];
 
@@ -832,9 +835,9 @@
       render();
     }
     // Experiment 11: portrait 3:4 shots, card turns left-right. Real images: '/work/kiasa/flip-01.jpg' etc.
-    initFlip('fs', { axis: 'rotateY', images: [], titles: ['Homepage', 'Products', 'Configurator', 'Case studies', 'Mobile'] });
+    initFlip('fs', { axis: 'rotateY', images: ['/work/kiasa/mobile-01.jpg', '/work/kiasa/mobile-02.jpg', '/work/kiasa/mobile-03.jpg', '/work/kiasa/mobile-04.jpg', '/work/kiasa/mobile-05.jpg'], titles: ['Case study', 'Review', 'Result', 'Gallery', 'Challenge'] });
     // Experiment 12: landscape 16:10 shots, card turns top-over-bottom. Real images: '/work/kiasa/flip-wide-01.jpg' etc.
-    initFlip('fs2', { axis: 'rotateX', images: [], titles: ['Homepage', 'Products', 'Configurator', 'Case studies', 'Mobile'] });
+    initFlip('fs2', { axis: 'rotateX', images: ['/work/kiasa/desktop-01.jpg', '/work/kiasa/desktop-02.jpg', '/work/kiasa/desktop-03.jpg', '/work/kiasa/desktop-04.jpg', '/work/kiasa/desktop-05.jpg'], titles: ['Homepage', 'IKON', 'Yoga Balance', 'Hot yoga', 'Pilates'] });
   </script>
 </body>
 </html>
