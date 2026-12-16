@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Case study experiments v2 · Sianotte Design Studio</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0c0c0c;
+      --fg: #f2f2f0;
+      --muted: #7d7d78;
+      --line: rgba(242, 242, 240, 0.14);
+      --pad: clamp(24px, 4vw, 48px);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { overflow-x: clip; }
+    body {
+      background: var(--bg); color: var(--fg);
+      font-family: "Geist", "Helvetica Neue", Arial, sans-serif;
+      letter-spacing: -0.01em; -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .mono {
+      font-family: "Geist Mono", ui-monospace, Menlo, monospace;
+      font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted);
+    }
+
+    /* ---------- top bar ---------- */
+    .bar {
+      position: fixed; inset: 0 0 auto 0; z-index: 20;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 20px var(--pad);
+      mix-blend-mode: difference; pointer-events: none;
+    }
+    .bar a { pointer-events: auto; text-decoration: none; color: #f2f2f0; }
+    .bar .mono { color: #f2f2f0; }
+
+    /* ---------- experiment 01: cursor image trail ---------- */
+    .trail {
+      position: relative; height: 100svh; min-height: 560px;
+      overflow: hidden; cursor: crosshair;
+      display: grid; place-items: center;
+      border-bottom: 1px solid var(--line);
+    }
+    .trail-layer { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+    .trail-copy { position: relative; z-index: 2; text-align: center; padding: 0 var(--pad); pointer-events: none; mix-blend-mode: difference; }
+    .trail-copy .mono { color: #f2f2f0; }
+    .trail-copy h1 {
+      margin-top: 18px;
+      font-size: clamp(64px, 15vw, 240px); font-weight: 500; line-height: .86; letter-spacing: -0.06em;
+    }
+    .trail-copy p { margin: 22px auto 0; max-width: 30em; font-size: clamp(16px, 1.4vw, 20px); line-height: 1.45; color: #c9c9c4; }
+    .trail-meta {
+      position: absolute; left: var(--pad); right: var(--pad); bottom: 24px; z-index: 2;
+      display: flex; justify-content: space-between; gap: 24px; pointer-events: none;
+    }
+    .trail-meta div { display: grid; gap: 6px; }
+    .trail-meta b { font-weight: 500; font-size: 14px; color: var(--fg); }
+    .hint { position: absolute; top: 50%; right: var(--pad); z-index: 2; transform: translateY(-50%); writing-mode: vertical-rl; }
+
+    .trail-item {
+      position: absolute; left: 0; top: 0;
+      width: clamp(150px, 15vw, 240px); aspect-ratio: 3 / 4;
+      border-radius: 10px; overflow: hidden;
+      background: #1a1a1a center / cover no-repeat;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, .45);
+      will-change: transform, opacity;
+    }
+    /* placeholders until the real KIASA images arrive */
+    .trail-item.ph { display: grid; place-items: end start; padding: 12px; }
+    .trail-item.ph span { font: 500 11px/1 "Geist Mono", monospace; letter-spacing: .06em; color: rgba(12,12,12,.7); text-transform: uppercase; }
+    .ph-0 { background-image: linear-gradient(160deg, #e9dcc6, #b98d5b); }
+    .ph-1 { background-image: linear-gradient(160deg, #f4efe6, #cfc3ad); }
+    .ph-2 { background-image: linear-gradient(160deg, #c98a4b, #7a4a22); }
+    .ph-3 { background-image: linear-gradient(160deg, #dcd6cc, #8f877b); }
+    .ph-4 { background-image: linear-gradient(160deg, #f0c48a, #a86b33); }
+    .ph-5 { background-image: linear-gradient(160deg, #ece7df, #a99f90); }
+
+
+    /* ---------- experiment 03: zoom reveal on scroll ---------- */
+    .zoom { position: relative; height: calc(var(--n) * 100svh); }
+    .zoom-stick { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+    .zoom-layer {
+      position: absolute; inset: 0;
+      background: #1a1a1a center / cover no-repeat;
+      will-change: transform, clip-path;
+    }
+    .zoom-layer::after { content: ""; position: absolute; inset: 0; background: #000; opacity: var(--dim, 0); }
+    .zoom-layer.ph { display: grid; place-items: end start; padding: 0 var(--pad) 88px; }
+    .zoom-layer.ph span { position: relative; z-index: 1; font: 500 12px/1 "Geist Mono", monospace; letter-spacing: .06em; text-transform: uppercase; color: rgba(12,12,12,.65); }
+    .zoom-name {
+      position: absolute; inset: 0; z-index: 50; display: grid; place-items: center; pointer-events: none;
+      font-size: clamp(64px, 15vw, 240px); font-weight: 500; letter-spacing: -0.06em; line-height: .86;
+      color: #f2f2f0; mix-blend-mode: difference;
+    }
+    .zoom-ui { position: absolute; left: var(--pad); right: var(--pad); bottom: 24px; z-index: 51; display: flex; justify-content: space-between; mix-blend-mode: difference; }
+    .zoom-ui .mono { color: #f2f2f0; }
+    .zoom-ui b { font-weight: 500; }
+
+
+    /* ---------- experiment 05: 3D card stack on scroll ---------- */
+    .stack { position: relative; height: calc(var(--n) * 70svh + 100svh); }
+    .stack-stick { position: sticky; top: 0; height: 100svh; overflow: hidden; perspective: 1400px; perspective-origin: 50% 40%; }
+    .stack-head { position: absolute; left: var(--pad); top: 84px; z-index: 5; display: grid; gap: 12px; max-width: 26em; }
+    .stack-head h2 { font-size: clamp(32px, 4.4vw, 64px); font-weight: 500; letter-spacing: -0.05em; line-height: .95; }
+    .stack-head h2 span { color: var(--muted); }
+    .stack-deck { position: absolute; left: 50%; top: 55%; width: 0; height: 0; transform-style: preserve-3d; will-change: transform; }
+    .stack-card {
+      position: absolute; left: 0; top: 0;
+      width: clamp(200px, 22vw, 340px); aspect-ratio: 3 / 4;
+      margin-left: calc(clamp(200px, 22vw, 340px) / -2); margin-top: calc(clamp(200px, 22vw, 340px) * -2 / 3);
+      border-radius: 14px; overflow: hidden;
+      background: #1a1a1a center / cover no-repeat;
+      box-shadow: 0 30px 60px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.06);
+      backface-visibility: visible; transform-style: preserve-3d; will-change: transform, opacity;
+    }
+    .stack-card.ph { display: grid; align-content: space-between; padding: 16px; }
+    .stack-card.ph span { font: 500 11px/1.3 "Geist Mono", monospace; letter-spacing: .06em; text-transform: uppercase; color: rgba(12,12,12,.7); }
+    .stack-card.ph b { font-size: clamp(22px, 2.2vw, 32px); font-weight: 500; letter-spacing: -0.04em; color: rgba(12,12,12,.85); }
+    .stack-ui { position: absolute; left: var(--pad); right: var(--pad); bottom: 24px; z-index: 5; display: flex; justify-content: space-between; }
+    .stack-ui b { font-weight: 500; color: var(--fg); }
+    @media (max-width: 760px) { .stack-head { top: 72px; } .stack-deck { top: 60%; } }
+
+
+    /* ---------- experiment 07: 3D paper posters on scroll (WebGL) ---------- */
+    .paper { position: relative; height: calc(var(--n) * 60svh + 100svh); }
+    .paper-stick { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+    .paper canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .paper-stick::before, .paper-stick::after { content: ""; position: absolute; left: 0; right: 0; height: 22%; z-index: 2; pointer-events: none; }
+    .paper-stick::before { top: 0; background: linear-gradient(var(--bg), transparent); }
+    .paper-stick::after { bottom: 0; background: linear-gradient(transparent, var(--bg)); }
+    .paper-head { position: absolute; left: var(--pad); top: 84px; z-index: 3; display: grid; gap: 12px; max-width: 22em; }
+    .paper-head h2 { font-size: clamp(32px, 4.4vw, 64px); font-weight: 500; letter-spacing: -0.05em; line-height: .95; }
+    .paper-head h2 span { color: var(--muted); }
+    .paper-ui { position: absolute; left: var(--pad); right: var(--pad); bottom: 24px; z-index: 3; display: flex; justify-content: space-between; }
+    .paper-ui b { font-weight: 500; color: var(--fg); }
+    .paper-fallback { position: absolute; inset: 0; display: none; place-items: center; color: var(--muted); }
+
+
+    /* ---------- experiment 09: 3D flip-through gallery ---------- */
+    .flip { position: relative; height: calc(var(--n) * 75svh + 100svh); }
+    .flip-stick { position: sticky; top: 0; height: 100svh; overflow: hidden; perspective: 1100px; perspective-origin: 50% 35%; }
+    .flip-head { position: absolute; left: var(--pad); top: 84px; z-index: 60; display: grid; gap: 12px; max-width: 22em; }
+    .flip-head h2 { font-size: clamp(32px, 4.4vw, 64px); font-weight: 500; letter-spacing: -0.05em; line-height: .95; }
+    .flip-head h2 span { color: var(--muted); }
+    .flip-scene { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; transform: rotateX(-12deg); }
+    .flip-card {
+      position: absolute; left: 0; top: 0;
+      width: clamp(260px, 40vw, 600px); aspect-ratio: 4 / 3;
+      margin-left: calc(clamp(260px, 40vw, 600px) / -2); margin-top: calc(clamp(260px, 40vw, 600px) * -3 / 8);
+      transform-origin: 50% 0;                    /* hinged on the top edge, like a photo flipped over a clip */
+      border-radius: 6px; overflow: hidden;
+      background: #1a1a1a center / cover no-repeat;
+      box-shadow: 0 30px 60px rgba(0,0,0,.55);
+      backface-visibility: hidden; will-change: transform, opacity;
+    }
+    .flip-card.ph { display: grid; align-content: space-between; padding: 18px; }
+    .flip-card.ph span { font: 500 11px/1.3 "Geist Mono", monospace; letter-spacing: .06em; text-transform: uppercase; color: rgba(12,12,12,.7); }
+    .flip-card.ph b { font-size: clamp(24px, 2.6vw, 40px); font-weight: 500; letter-spacing: -0.04em; color: rgba(12,12,12,.85); }
+    .flip-ui { position: absolute; left: var(--pad); right: var(--pad); bottom: 24px; z-index: 60; display: flex; justify-content: space-between; }
+    .flip-ui b { font-weight: 500; color: var(--fg); }
+    @media (max-width: 760px) { .flip-card { width: 78vw; margin-left: -39vw; margin-top: calc(78vw * -3 / 8); } }
+
+
+    /* ---------- experiment 11: flip scroll with running text ---------- */
+    .fs { position: relative; height: calc(var(--n) * 90svh + 100svh); }
+    .fs-stick { position: sticky; top: 0; height: 100svh; overflow: hidden; display: grid; place-items: center; perspective: 1200px; }
+    .fs-rows { position: absolute; inset: 0; display: grid; align-content: center; gap: clamp(4px, 1vw, 12px); z-index: 0; pointer-events: none; }
+    .fs-row { overflow: hidden; height: clamp(56px, 9vw, 140px); }
+    .fs-slide { height: 100%; will-change: transform, opacity; }
+    .fs-track {
+      display: flex; width: max-content; white-space: nowrap;
+      font-size: clamp(56px, 9vw, 140px); font-weight: 500; letter-spacing: -0.05em; line-height: 1;
+      color: #2a2a28; animation: fs-run 28s linear infinite;
+    }
+    .fs-row:nth-child(2) .fs-track { animation-direction: reverse; color: #3a3a37; }
+    .fs-track span { padding-right: .35em; }
+    @keyframes fs-run { to { transform: translateX(-50%); } }
+    .fs-card {
+      position: relative; z-index: 2;
+      width: clamp(220px, 24vw, 360px); aspect-ratio: 3 / 4;
+      border-radius: 16px; overflow: hidden;
+      background: #1a1a1a center / cover no-repeat;
+      box-shadow: 0 40px 80px rgba(0,0,0,.55);
+      will-change: transform;
+    }
+    .fs-card.ph { display: grid; align-content: space-between; padding: 18px; }
+    .fs-card.ph span { font: 500 11px/1.3 "Geist Mono", monospace; letter-spacing: .06em; text-transform: uppercase; color: rgba(12,12,12,.7); }
+    .fs-card.ph b { font-size: clamp(26px, 2.6vw, 40px); font-weight: 500; letter-spacing: -0.04em; color: rgba(12,12,12,.85); }
+    .fs-head { position: absolute; left: var(--pad); top: 84px; z-index: 3; }
+    .fs-ui { position: absolute; left: var(--pad); right: var(--pad); bottom: 24px; z-index: 3; display: flex; justify-content: space-between; }
+    .fs-ui b { font-weight: 500; color: var(--fg); }
+    .fs--wide .fs-card { width: clamp(280px, 44vw, 680px); aspect-ratio: 16 / 10; }
+    @media (max-width: 760px) { .fs--wide .fs-card { width: 82vw; } }
+    @media (prefers-reduced-motion: reduce) { .fs-track { animation: none; } }
+
+    .next { padding: clamp(64px, 10vw, 140px) var(--pad); display: grid; gap: 12px; }
+    .next:has(.spacer-mark) { padding: clamp(48px, 8vw, 120px) var(--pad); overflow: hidden; }
+    .spacer-mark { font-size: clamp(36px, 11vw, 220px); font-weight: 500; letter-spacing: -0.06em; line-height: .9; color: #151514; white-space: nowrap; }
+    .next h2 { font-size: clamp(28px, 3.4vw, 48px); font-weight: 500; letter-spacing: -0.04em; color: var(--muted); }
+
+    @media (max-width: 760px) {
+      .hint { display: none; }
+      .trail-meta { flex-wrap: wrap; row-gap: 14px; }
+      .trail-meta div { width: calc(50% - 12px); }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="bar">
+    <a class="mono" href="/">&larr; Sianotte Design Studio</a>
+    <span class="mono">Case study lab · 02</span>
+  </header>
+
+  <!-- Experiment 01: cursor image trail. Swap the placeholder list in IMAGES below for real KIASA shots. -->
+  <section class="trail" id="trail" aria-label="KIASA case study intro">
+    <div class="trail-layer" aria-hidden="true"></div>
+    <div class="trail-copy">
+      <p class="mono">Case study · Shopify redesign</p>
+      <h1>KIASA</h1>
+      <p>A new Shopify store for a UK infrared heating brand: 69 pages, product configurators and 28 case studies, launched in September 2026.</p>
+    </div>
+    <div class="trail-meta">
+      <div><span class="mono">Client</span><b>KIASA UK</b></div>
+      <div><span class="mono">Services</span><b>Art direction, branding, web development, photoshoot art direction</b></div>
+      <div><span class="mono">Platform</span><b>Shopify</b></div>
+      <div><span class="mono">Year</span><b>2026</b></div>
+    </div>
+    <span class="mono hint">Move your cursor</span>
+  </section>
+
+  <!-- Experiment 02: reserved, idea to come -->
+  <section class="next" id="exp-02" aria-label="Section 02">
+    <p class="spacer-mark" aria-hidden="true">Sianotte Design</p>
+  </section>
+
+  <!-- Experiment 03: zoom reveal. Each scroll step zooms the current shot and opens the next one from the centre.
+       Swap the placeholder list in ZOOM_IMAGES below for real KIASA shots. -->
+  <section class="zoom" id="zoom" aria-label="KIASA project gallery" style="--n:5">
+    <div class="zoom-stick">
+      <div class="zoom-name" aria-hidden="true">KIASA</div>
+      <div class="zoom-ui"><span class="mono">03 · The space</span><span class="mono"><b>01</b> / 05</span></div>
+    </div>
+  </section>
+
+  <!-- Experiment 04: reserved -->
+  <section class="next" id="exp-04" aria-label="Section 04">
+    <p class="spacer-mark" aria-hidden="true">Sianotte Design</p>
+  </section>
+
+  <!-- Experiment 05: 3D card stack. Cards fly in from the lower right corner, spin a full turn and settle into a
+       tilted deck that drifts left as you scroll. Swap the placeholders in STACK_IMAGES below for real KIASA shots. -->
+  <section class="stack" id="stack" aria-label="KIASA project highlights" style="--n:6">
+    <div class="stack-stick">
+      <div class="stack-head"><span class="mono">05 · The system</span><h2>69 pages, <span>one system.</span></h2></div>
+      <div class="stack-deck" aria-hidden="true"></div>
+      <div class="stack-ui"><span class="mono">Scroll</span><span class="mono"><b>01</b> / 06</span></div>
+    </div>
+  </section>
+
+  <!-- Experiment 06: reserved -->
+  <section class="next" id="exp-06" aria-label="Section 06">
+    <p class="spacer-mark" aria-hidden="true">Sianotte Design</p>
+  </section>
+
+  <!-- Experiment 07: 3D paper posters. A column of images flows up with scroll and bends and twists like paper
+       (WebGL, three.js). Swap the placeholders in PAPER_IMAGES below for real KIASA shots. -->
+  <section class="paper" id="paper" aria-label="KIASA visuals" style="--n:7">
+    <div class="paper-stick">
+      <div class="paper-head"><span class="mono">07 · The product</span><h2>Heat you can <span>see before you buy.</span></h2></div>
+      <div class="paper-fallback mono">3D needs WebGL</div>
+      <div class="paper-ui"><span class="mono">Scroll</span><span class="mono"><b>01</b> / 07</span></div>
+    </div>
+  </section>
+
+  <!-- Experiment 08: reserved -->
+  <section class="next" id="exp-08" aria-label="Section 08">
+    <p class="spacer-mark" aria-hidden="true">Sianotte Design</p>
+  </section>
+
+  <!-- Experiment 09: 3D flip-through gallery. A stack of photos waits in depth; scrolling pulls it toward you and
+       the front photo flips up over its top edge to show the next. Swap the placeholders in FLIP_IMAGES below. -->
+  <section class="flip" id="flip" aria-label="KIASA photo stack" style="--n:6">
+    <div class="flip-stick">
+      <div class="flip-head"><span class="mono">09 · The process</span><h2>From brief <span>to launch.</span></h2></div>
+      <div class="flip-scene" aria-hidden="true"></div>
+      <div class="flip-ui"><span class="mono">Scroll</span><span class="mono"><b>01</b> / 06</span></div>
+    </div>
+  </section>
+
+  <!-- Experiment 10: reserved -->
+  <section class="next" id="exp-10" aria-label="Section 10">
+    <p class="spacer-mark" aria-hidden="true">Sianotte Design</p>
+  </section>
+
+  <!-- Experiment 11: flip scroll. A card in the middle turns 90° edge-on, swaps to the next shot while it is
+       invisible, and turns back; the running text behind it slides out and in with each step.
+       Swap the placeholders in FS_IMAGES below. -->
+  <section class="fs" id="fs" aria-label="KIASA project steps" style="--n:5">
+    <div class="fs-stick">
+      <div class="fs-rows" aria-hidden="true">
+        <div class="fs-row"><div class="fs-slide"><div class="fs-track"></div></div></div>
+        <div class="fs-row"><div class="fs-slide"><div class="fs-track"></div></div></div>
+        <div class="fs-row"><div class="fs-slide"><div class="fs-track"></div></div></div>
+      </div>
+      <span class="mono fs-head">11 · The pages</span>
+      <div class="fs-card"></div>
+      <div class="fs-ui"><span class="mono">Scroll</span><span class="mono"><b>01</b> / 05</span></div>
+    </div>
+  </section>
+
+  <!-- Experiment 12: same flip scroll, landscape shots, card flips top-over-bottom (around the horizontal axis).
+       Swap the placeholders in the second initFlip() call below. -->
+  <section class="fs fs--wide" id="fs2" aria-label="KIASA project steps, landscape" style="--n:5">
+    <div class="fs-stick">
+      <div class="fs-rows" aria-hidden="true">
+        <div class="fs-row"><div class="fs-slide"><div class="fs-track"></div></div></div>
+        <div class="fs-row"><div class="fs-slide"><div class="fs-track"></div></div></div>
+        <div class="fs-row"><div class="fs-slide"><div class="fs-track"></div></div></div>
+      </div>
+      <span class="mono fs-head">12 · On every screen</span>
+      <div class="fs-card"></div>
+      <div class="fs-ui"><span class="mono">Scroll</span><span class="mono"><b>01</b> / 05</span></div>
+    </div>
+  </section>
+
+  <section class="next" id="exp-13" aria-label="Section 13">
+    <p class="spacer-mark" aria-hidden="true">Sianotte Design</p>
+  </section>
+
+  <script>
+    (function () {
+      // Real images: put paths here, e.g. '/work/kiasa/01.jpg'. Empty list = placeholder tiles.
+      var IMAGES = [];
+      var PLACEHOLDERS = 6;
+
+      var section = document.getElementById('trail');
+      var layer = section.querySelector('.trail-layer');
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+      var count = IMAGES.length || PLACEHOLDERS;
+      var idx = 0, z = 1, live = [];
+      var GAP = 90;          // px the cursor must travel before the next image appears
+      var HOLD = 650;        // ms an image stays before it fades out
+      var MAX = 12;          // images on screen at once
+      var lastX = null, lastY = null;
+
+      function make() {
+        var el = document.createElement('div');
+        var n = idx % count;
+        el.className = 'trail-item';
+        if (IMAGES.length) el.style.backgroundImage = 'url("' + IMAGES[n] + '")';
+        else { el.className += ' ph ph-' + n; el.innerHTML = '<span>KIASA 0' + (n + 1) + '</span>'; }
+        idx++;
+        return el;
+      }
+
+      function spawn(x, y) {
+        var el = make();
+        layer.appendChild(el);
+        var w = el.offsetWidth, h = el.offsetHeight;
+        var rot = (Math.random() * 14 - 7).toFixed(2);
+        var base = 'translate(' + (x - w / 2) + 'px,' + (y - h / 2) + 'px) rotate(' + rot + 'deg)';
+        el.style.zIndex = z++;
+        el.animate([
+          { transform: base + ' scale(.55)', opacity: 0 },
+          { transform: base + ' scale(1)', opacity: 1 }
+        ], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' });
+        live.push(el);
+        if (live.length > MAX) out(live.shift(), 0);
+        setTimeout(function () { var i = live.indexOf(el); if (i > -1) live.splice(i, 1); out(el, 0); }, HOLD);
+        function out(node, delay) {
+          node.animate([
+            { transform: base + ' scale(1)', opacity: 1 },
+            { transform: base + ' translateY(40px) scale(.8)', opacity: 0 }
+          ], { duration: 520, delay: delay, easing: 'cubic-bezier(.55,0,.8,.2)', fill: 'forwards' })
+            .onfinish = function () { node.remove(); };
+        }
+      }
+
+      function move(x, y) {
+        if (lastX === null) { lastX = x; lastY = y; return; }
+        var dx = x - lastX, dy = y - lastY;
+        if (dx * dx + dy * dy < GAP * GAP) return;
+        lastX = x; lastY = y;
+        spawn(x, y);
+      }
+
+      if (reduce) {
+        // Calm version: a still, loose stack in the middle
+        [[-.22, .1, -6], [.2, -.06, 5], [-.05, -.18, -2], [.08, .2, 3]].forEach(function (p, i) {
+          var el = make(); layer.appendChild(el);
+          var r = section.getBoundingClientRect();
+          el.style.transform = 'translate(' + (r.width * (.5 + p[0]) - el.offsetWidth / 2) + 'px,' + (r.height * (.5 + p[1]) - el.offsetHeight / 2) + 'px) rotate(' + p[2] + 'deg)';
+          el.style.opacity = '.9';
+        });
+        return;
+      }
+
+      if (fine) {
+        section.addEventListener('pointermove', function (e) {
+          var r = section.getBoundingClientRect();
+          move(e.clientX - r.left, e.clientY - r.top);
+        });
+        section.addEventListener('pointerleave', function () { lastX = lastY = null; });
+      } else {
+        // Touch screens: the trail draws itself along a slow loop while the section is on screen
+        var on = false, t0 = 0;
+        new IntersectionObserver(function (en) {
+          on = en[0].isIntersecting;
+          if (on) { t0 = performance.now(); requestAnimationFrame(loop); }
+        }, { threshold: .3 }).observe(section);
+        function loop(now) {
+          if (!on) return;
+          var r = section.getBoundingClientRect(), t = (now - t0) / 1000;
+          move(r.width * (.5 + .32 * Math.sin(t * 1.1)), r.height * (.5 + .26 * Math.sin(t * 1.7 + 1)));
+          requestAnimationFrame(loop);
+        }
+      }
+    })();
+  </script>
+
+  <script>
+    (function () {
+      // Real images: put paths here, e.g. '/work/kiasa/wide-01.jpg' (landscape works best). Empty = placeholders.
+      var ZOOM_IMAGES = [];
+      var LABELS = ['Hero', 'Product page', 'Configurator', 'Case studies', 'Mobile'];
+      var PH = ['#e9dcc6,#b98d5b', '#c98a4b,#7a4a22', '#f4efe6,#cfc3ad', '#dcd6cc,#8f877b', '#f0c48a,#a86b33'];
+
+      var section = document.getElementById('zoom');
+      var stick = section.querySelector('.zoom-stick');
+      var counter = section.querySelector('.zoom-ui b');
+      var n = ZOOM_IMAGES.length || LABELS.length;
+      section.style.setProperty('--n', n);
+      section.querySelector('.zoom-ui .mono:last-child').innerHTML = '<b>01</b> / ' + (n < 10 ? '0' : '') + n;
+      counter = section.querySelector('.zoom-ui b');
+
+      var layers = [];
+      for (var i = 0; i < n; i++) {
+        var el = document.createElement('div');
+        el.className = 'zoom-layer';
+        if (ZOOM_IMAGES.length) el.style.backgroundImage = 'url("' + ZOOM_IMAGES[i] + '")';
+        else { el.className += ' ph'; el.style.backgroundImage = 'linear-gradient(160deg,' + PH[i % PH.length] + ')'; el.innerHTML = '<span>KIASA · ' + LABELS[i % LABELS.length] + '</span>'; }
+        el.style.zIndex = i + 1;
+        stick.insertBefore(el, stick.firstChild);
+        layers.push(el);
+      }
+
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var ease = function (t) { return t * t * (3 - 2 * t); };
+      var last = -1, ticking = false;
+
+      function render() {
+        ticking = false;
+        var r = section.getBoundingClientRect();
+        var total = section.offsetHeight - window.innerHeight;
+        var p = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 0;
+        var pos = p * (n - 1);                 // 0 … n-1: which shot we are on, with the fraction in between
+        layers.forEach(function (el, i) {
+          var t = pos - i;                     // <0: still to come, 0…1: zooming away, >1: long gone
+          if (i > 0 && t < 0 && t > -1) {      // next shot opening from the centre
+            var k = ease(t + 1);
+            var inset = ((1 - k) * 38).toFixed(2);
+            el.style.clipPath = 'inset(' + inset + '% ' + inset + '% ' + inset + '% ' + inset + '% round ' + ((1 - k) * 24).toFixed(1) + 'px)';
+            el.style.transform = 'scale(' + (1.25 - .25 * k).toFixed(4) + ')';
+            el.style.setProperty('--dim', 0);
+            el.style.visibility = 'visible';
+          } else if (t >= 0 && t < 1) {        // current shot keeps growing and darkens as the next one takes over
+            el.style.clipPath = 'none';
+            el.style.transform = 'scale(' + (1 + .3 * ease(t)).toFixed(4) + ')';
+            el.style.setProperty('--dim', (.55 * ease(t)).toFixed(3));
+            el.style.visibility = 'visible';
+          } else if (i === n - 1 && t >= 0) {  // last shot rests full screen
+            el.style.clipPath = 'none'; el.style.transform = 'none'; el.style.setProperty('--dim', 0); el.style.visibility = 'visible';
+          } else {
+            el.style.visibility = 'hidden';
+          }
+        });
+        var cur = Math.min(n - 1, Math.round(pos));
+        if (cur !== last) { counter.textContent = (cur + 1 < 10 ? '0' : '') + (cur + 1); last = cur; }
+      }
+      function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(render); } }
+
+      if (reduce) {
+        // Calm version: plain cross-fade, no zoom
+        render = (function (orig) { return function () {
+          ticking = false;
+          var r = section.getBoundingClientRect(), total = section.offsetHeight - window.innerHeight;
+          var cur = Math.min(n - 1, Math.max(0, Math.round((total > 0 ? -r.top / total : 0) * (n - 1))));
+          layers.forEach(function (el, i) { el.style.visibility = i === cur ? 'visible' : 'hidden'; });
+          counter.textContent = (cur + 1 < 10 ? '0' : '') + (cur + 1);
+        }; })(render);
+      }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll);
+      render();
+    })();
+  </script>
+
+  <script>
+    (function () {
+      // Real images: put paths here, e.g. '/work/kiasa/card-01.jpg' (portrait 3:4). Empty = placeholders.
+      var STACK_IMAGES = [];
+      var TITLES = ['Homepage', 'Product pages', 'Configurator', 'Sector pages', 'Case studies', 'Mobile'];
+      var PH = ['#e9dcc6,#b98d5b', '#f4efe6,#cfc3ad', '#c98a4b,#7a4a22', '#dcd6cc,#8f877b', '#f0c48a,#a86b33', '#ece7df,#a99f90'];
+
+      var section = document.getElementById('stack');
+      var deck = section.querySelector('.stack-deck');
+      var n = STACK_IMAGES.length || TITLES.length;
+      section.style.setProperty('--n', n);
+      var counterWrap = section.querySelector('.stack-ui .mono:last-child');
+      counterWrap.innerHTML = '<b>01</b> / ' + (n < 10 ? '0' : '') + n;
+      var counter = counterWrap.querySelector('b');
+
+      var cards = [];
+      for (var i = 0; i < n; i++) {
+        var c = document.createElement('div');
+        c.className = 'stack-card';
+        if (STACK_IMAGES.length) c.style.backgroundImage = 'url("' + STACK_IMAGES[i] + '")';
+        else {
+          c.className += ' ph';
+          c.style.backgroundImage = 'linear-gradient(160deg,' + PH[i % PH.length] + ')';
+          c.innerHTML = '<span>KIASA · 0' + (i + 1) + '</span><b>' + TITLES[i % TITLES.length] + '</b>';
+        }
+        deck.appendChild(c);
+        cards.push(c);
+      }
+
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var ease = function (t) { return 1 - Math.pow(1 - t, 3); };
+      var clamp = function (v) { return Math.max(0, Math.min(1, v)); };
+      var ticking = false, last = -1;
+
+      function render() {
+        ticking = false;
+        var vw = window.innerWidth, vh = window.innerHeight;
+        var cw = cards[0].offsetWidth;
+        var r = section.getBoundingClientRect();
+        var total = section.offsetHeight - vh;
+        var p = reduce ? 1 : (total > 0 ? clamp(-r.top / total) : 0);
+        var gap = Math.min(cw * 0.42, vw * 0.11);              // how far apart cards sit in the deck
+        var span = 1 / (n + 0.6);                              // share of the scroll each card's flight takes
+        var settled = 0;
+        // the whole deck drifts from right to left as the stack grows
+        var drift = (1 - p) * vw * 0.15 - p * (n - 1) * gap * 0.5;   // ends with the deck centred
+        deck.style.transform = 'translate3d(' + drift.toFixed(1) + 'px,0,0)';
+        cards.forEach(function (card, i) {
+          var t = reduce ? 1 : ease(clamp((p - i * span * 0.9) / (span * 1.6)));
+          if (t >= 0.999) settled = i + 1;
+          var slotX = i * gap, slotZ = -i * 60;                // resting place in the deck
+          var x = slotX + (1 - t) * (vw * 0.7);                // enters from the right…
+          var y = (1 - t) * (vh * 0.55);                       // …and from below, the lower-right corner
+          var spin = (1 - t) * 360;                            // one full turn while flying in
+          card.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,' + slotZ + 'px) rotateY(' + (-32 + spin).toFixed(2) + 'deg) rotateX(6deg) rotateZ(' + ((1 - t) * -12).toFixed(2) + 'deg)';
+          card.style.opacity = t <= 0 ? 0 : Math.min(1, t * 3).toFixed(3);
+          card.style.zIndex = i + 1;
+        });
+        var cur = Math.max(1, settled);
+        if (cur !== last) { counter.textContent = (cur < 10 ? '0' : '') + cur; last = cur; }
+      }
+      function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(render); } }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll);
+      render();
+    })();
+  </script>
+
+  <script type="module">
+    import * as THREE from '/vendor/three.module.min.js';
+
+    // Real images: put paths here, e.g. '/work/kiasa/paper-01.jpg' (portrait 3:4). Empty = placeholders.
+    const PAPER_IMAGES = [];
+    const TITLES = ['IKON Balance', 'Studio install', 'Heater close-up', 'Colourways', 'Product page', 'Spec sheet', 'Mobile'];
+    const PH = [['#e9dcc6','#b98d5b'], ['#f4efe6','#cfc3ad'], ['#c98a4b','#7a4a22'], ['#dcd6cc','#8f877b'], ['#f0c48a','#a86b33'], ['#ece7df','#a99f90'], ['#d8b48a','#6e4b2a']];
+
+    const section = document.getElementById('paper');
+    const stick = section.querySelector('.paper-stick');
+    const counter = section.querySelector('.paper-ui b');
+    const n = PAPER_IMAGES.length || TITLES.length;
+    section.style.setProperty('--n', n);
+    section.querySelector('.paper-ui .mono:last-child').innerHTML = '<b>01</b> / ' + (n < 10 ? '0' : '') + n;
+    const counterEl = section.querySelector('.paper-ui b');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let renderer;
+    try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); }
+    catch (e) { section.querySelector('.paper-fallback').style.display = 'grid'; throw e; }
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    stick.insertBefore(renderer.domElement, stick.firstChild);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
+
+    const W = 1.5, H = 2.0, GAP = 0.5, STEP = H + GAP;   // poster size and spacing, in scene units
+
+    function placeholderTexture(i) {
+      const c = document.createElement('canvas'); c.width = 600; c.height = 800;
+      const g = c.getContext('2d');
+      const grad = g.createLinearGradient(0, 0, 600, 800);
+      grad.addColorStop(0, PH[i % PH.length][0]); grad.addColorStop(1, PH[i % PH.length][1]);
+      g.fillStyle = grad; g.fillRect(0, 0, 600, 800);
+      g.fillStyle = 'rgba(12,12,12,.7)'; g.font = '500 22px "Geist Mono", monospace';
+      g.fillText('KIASA · 0' + (i + 1), 32, 56);
+      g.fillStyle = 'rgba(12,12,12,.85)'; g.font = '500 54px "Geist", sans-serif';
+      g.fillText(TITLES[i % TITLES.length], 32, 750);
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+      return t;
+    }
+
+    const vert = `
+      uniform float uY;        // poster centre on the screen axis, in scene units
+      uniform float uAmt;      // distortion strength
+      varying vec2 vUv;
+      varying float vShade;
+      void main() {
+        vUv = uv;
+        vec3 p = position;
+        float y = p.y + uY;
+        float twist = sin(y * 0.55) * 0.9 * uAmt;            // paper turns around its vertical axis as it travels
+        float c = cos(twist), s = sin(twist);
+        p = vec3(p.x * c, p.y, p.x * s);
+        p.z += sin(y * 0.9 + p.x * 1.6) * 0.35 * uAmt;       // soft curl, like a sheet caught by air
+        p.x += sin(y * 0.45) * 0.55 * uAmt;                  // gentle S-path
+        vShade = 0.82 + 0.18 * cos(twist);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(p.x, y, p.z, 1.0);
+      }`;
+    const frag = `
+      uniform sampler2D uTex;
+      varying vec2 vUv;
+      varying float vShade;
+      void main() {
+        vec4 col = texture2D(uTex, vUv);
+        gl_FragColor = vec4(col.rgb * vShade, col.a);
+        #include <colorspace_fragment>
+      }`;
+
+    const geo = new THREE.PlaneGeometry(W, H, 32, 48);
+    const loader = new THREE.TextureLoader();
+    const posters = [];
+    for (let i = 0; i < n; i++) {
+      const tex = PAPER_IMAGES.length ? loader.load(PAPER_IMAGES[i], t => { t.colorSpace = THREE.SRGBColorSpace; draw(); }) : placeholderTexture(i);
+      const mat = new THREE.ShaderMaterial({
+        uniforms: { uTex: { value: tex }, uY: { value: 0 }, uAmt: { value: reduce ? 0 : 1 } },
+        vertexShader: vert, fragmentShader: frag, side: THREE.DoubleSide, transparent: true
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+      scene.add(mesh);
+      posters.push(mesh);
+    }
+    // re-draw placeholders once Geist has loaded so the labels use it
+    if (!PAPER_IMAGES.length && document.fonts) document.fonts.ready.then(() => { posters.forEach((m, i) => { m.material.uniforms.uTex.value = placeholderTexture(i); }); draw(); });
+
+    function resize() {
+      const w = stick.clientWidth, h = stick.clientHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.position.z = w < 760 ? 8.2 : 6.4;          // pull back on phones so the poster fits
+      camera.updateProjectionMatrix();
+      draw();
+    }
+
+    let target = 0, current = 0, inView = false, running = false, last = -1;
+    function readScroll() {
+      const r = section.getBoundingClientRect();
+      const total = section.offsetHeight - innerHeight;
+      const p = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 0;
+      target = p * (n - 1) * STEP;                       // how far the column has travelled
+    }
+    function draw() {
+      posters.forEach((m, i) => { m.material.uniforms.uY.value = current - i * STEP; });
+      renderer.render(scene, camera);
+      const cur = Math.min(n - 1, Math.max(0, Math.round(current / STEP)));
+      if (cur !== last) { counterEl.textContent = (cur + 1 < 10 ? '0' : '') + (cur + 1); last = cur; }
+    }
+    let prev = 0;
+    function frame(now) {
+      const dt = prev ? Math.min(0.05, (now - prev) / 1000) : 1 / 60; prev = now;
+      current += (target - current) * (1 - Math.exp(-dt * 5));       // scroll smoothing
+      if (Math.abs(target - current) < 0.0005) current = target;
+      draw();
+      if (inView && current !== target) requestAnimationFrame(frame); else { running = false; prev = 0; }
+    }
+    function kick() { if (!running && inView) { running = true; requestAnimationFrame(frame); } }
+
+    new IntersectionObserver(e => { inView = e[0].isIntersecting; if (inView) { readScroll(); kick(); } }, { rootMargin: '100px 0px' }).observe(section);
+    addEventListener('scroll', () => { readScroll(); kick(); }, { passive: true });
+    addEventListener('resize', resize);
+    readScroll(); current = target; resize();
+  </script>
+
+  <script>
+    (function () {
+      // Real images: put paths here, e.g. '/work/kiasa/photo-01.jpg' (landscape 4:3). Empty = placeholders.
+      var FLIP_IMAGES = [];
+      var TITLES = ['Moodboard', 'Photoshoot', 'Wireframes', 'Design system', 'Build', 'Launch'];
+      var PH = ['#e9dcc6,#b98d5b', '#c98a4b,#7a4a22', '#f4efe6,#cfc3ad', '#dcd6cc,#8f877b', '#f0c48a,#a86b33', '#ece7df,#a99f90'];
+
+      var section = document.getElementById('flip');
+      var scene = section.querySelector('.flip-scene');
+      var n = FLIP_IMAGES.length || TITLES.length;
+      section.style.setProperty('--n', n);
+      section.querySelector('.flip-ui .mono:last-child').innerHTML = '<b>01</b> / ' + (n < 10 ? '0' : '') + n;
+      var counter = section.querySelector('.flip-ui b');
+
+      var cards = [];
+      for (var i = 0; i < n; i++) {
+        var c = document.createElement('div');
+        c.className = 'flip-card';
+        if (FLIP_IMAGES.length) c.style.backgroundImage = 'url("' + FLIP_IMAGES[i] + '")';
+        else {
+          c.className += ' ph';
+          c.style.backgroundImage = 'linear-gradient(160deg,' + PH[i % PH.length] + ')';
+          c.innerHTML = '<span>KIASA · 0' + (i + 1) + '</span><b>' + TITLES[i % TITLES.length] + '</b>';
+        }
+        scene.appendChild(c);
+        cards.push(c);
+      }
+
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var ease = function (t) { return t * t * (3 - 2 * t); };
+      var ticking = false, last = -1;
+
+      function render() {
+        ticking = false;
+        var r = section.getBoundingClientRect();
+        var total = section.offsetHeight - window.innerHeight;
+        var p = total > 0 ? Math.max(0, Math.min(1, -r.top / total)) : 0;
+        var pos = p * (n - 0.999) - 0.25;                // which photo is on top, with the fraction in between
+        var D = Math.min(320, window.innerWidth * 0.32); // depth between photos
+        cards.forEach(function (c, i) {
+          var d = i - pos;                               // >0 waiting in the stack, 0…-1 flipping away
+          var tf, op = 1;
+          if (d >= 0) {
+            var k = reduce ? 0 : Math.min(d, 4);
+            tf = 'translate3d(0,' + (-k * 34).toFixed(1) + 'px,' + (-k * D).toFixed(1) + 'px)';
+            op = Math.max(0, 1 - Math.max(0, d - 3) );   // the far end of the stack fades into the dark
+          } else if (d > -1) {
+            var t = ease(-d);
+            tf = reduce ? 'none' : 'translate3d(0,' + (-t * 20).toFixed(1) + 'px,' + (t * 40).toFixed(1) + 'px) rotateX(' + (t * -100).toFixed(2) + 'deg) rotateZ(' + (t * (i % 2 ? 6 : -6)).toFixed(2) + 'deg)';
+            op = reduce ? 1 - t : Math.min(1, (1 - t) * 2.2);
+          } else { tf = 'none'; op = 0; }
+          c.style.transform = tf;
+          c.style.opacity = op.toFixed(3);
+          c.style.zIndex = 100 - i;
+          c.style.visibility = op <= 0.001 ? 'hidden' : 'visible';
+        });
+        var cur = Math.min(n - 1, Math.max(0, Math.ceil(pos - 0.5)));
+        if (cur !== last) { counter.textContent = (cur + 1 < 10 ? '0' : '') + (cur + 1); last = cur; }
+      }
+      function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(render); } }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll);
+      render();
+    })();
+  </script>
+
+  <script>
+    function initFlip(id, opts) {
+      var FS_IMAGES = opts.images;
+      var TITLES = opts.titles;
+      var PH = ['#e9dcc6,#b98d5b', '#c98a4b,#7a4a22', '#f4efe6,#cfc3ad', '#f0c48a,#a86b33', '#dcd6cc,#8f877b'];
+
+      var section = document.getElementById(id);
+      var card = section.querySelector('.fs-card');
+      var slides = Array.prototype.slice.call(section.querySelectorAll('.fs-slide'));
+      var tracks = Array.prototype.slice.call(section.querySelectorAll('.fs-track'));
+      var n = FS_IMAGES.length || TITLES.length;
+      section.style.setProperty('--n', n);
+      section.querySelector('.fs-ui .mono:last-child').innerHTML = '<b>01</b> / ' + (n < 10 ? '0' : '') + n;
+      var counter = section.querySelector('.fs-ui b');
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      function setContent(i) {
+        card.className = 'fs-card';
+        card.innerHTML = '';
+        if (FS_IMAGES.length) card.style.backgroundImage = 'url("' + FS_IMAGES[i] + '")';
+        else {
+          card.className += ' ph';
+          card.style.backgroundImage = 'linear-gradient(160deg,' + PH[i % PH.length] + ')';
+          card.innerHTML = '<span>KIASA · 0' + (i + 1) + '</span><b>' + TITLES[i % TITLES.length] + '</b>';
+        }
+        var word = TITLES[i % TITLES.length];
+        var run = '';
+        for (var k = 0; k < 8; k++) run += '<span>' + word + ' ·</span>';
+        tracks.forEach(function (t) { t.innerHTML = run + run; });   // doubled so the loop is seamless
+        counter.textContent = (i + 1 < 10 ? '0' : '') + (i + 1);
+      }
+
+      var shown = -1, ticking = false;
+      var ease = function (t) { return t * t * (3 - 2 * t); };
+      function render() {
+        ticking = false;
+        var r = section.getBoundingClientRect();
+        var total = section.offsetHeight - window.innerHeight;
+        var p = total > 0 ? Math.max(0, Math.min(1, -r.top / total)) : 0;
+        var pos = p * (n - 1);
+        var step = Math.min(n - 2, Math.floor(pos));
+        var f = Math.max(0, Math.min(1, (pos - step - 0.25) / 0.5));   // hold, flip, hold within each step
+        if (pos >= n - 1) { step = n - 2; f = 1; }
+        var idx = f < 0.5 ? step : step + 1;
+        if (idx !== shown) { setContent(idx); shown = idx; }
+        if (reduce) { card.style.transform = 'none'; slides.forEach(function (sl) { sl.style.transform = 'none'; sl.style.opacity = 1; }); return; }
+        var rot, ty, op;
+        if (f < 0.5) {                       // out: card turns edge-on, text slides up
+          var a = ease(f * 2);
+          rot = a * 90; ty = -a * 100; op = 1 - a;
+        } else {                             // in: new card turns back, new text rises from below
+          var b = ease((f - 0.5) * 2);
+          rot = -90 + b * 90; ty = (1 - b) * 100; op = b;
+        }
+        card.style.transform = opts.axis + '(' + (opts.axis === 'rotateX' ? -rot : rot).toFixed(2) + 'deg)';
+        slides.forEach(function (sl, k) {
+          sl.style.transform = 'translateY(' + ty.toFixed(1) + '%)';
+          sl.style.opacity = op.toFixed(3);
+          sl.style.transitionDelay = (k * 40) + 'ms';
+        });
+      }
+      function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(render); } }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll);
+      render();
+    }
+    // Experiment 11: portrait 3:4 shots, card turns left-right. Real images: '/work/kiasa/flip-01.jpg' etc.
+    initFlip('fs', { axis: 'rotateY', images: [], titles: ['Homepage', 'Products', 'Configurator', 'Case studies', 'Mobile'] });
+    // Experiment 12: landscape 16:10 shots, card turns top-over-bottom. Real images: '/work/kiasa/flip-wide-01.jpg' etc.
+    initFlip('fs2', { axis: 'rotateX', images: [], titles: ['Homepage', 'Products', 'Configurator', 'Case studies', 'Mobile'] });
+  </script>
+</body>
+</html>
