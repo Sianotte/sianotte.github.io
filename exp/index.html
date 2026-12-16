@@ -82,6 +82,27 @@
     .ph-4 { background-image: linear-gradient(160deg, #f0c48a, #a86b33); }
     .ph-5 { background-image: linear-gradient(160deg, #ece7df, #a99f90); }
 
+
+    /* ---------- experiment 02: zoom reveal on scroll ---------- */
+    .zoom { position: relative; height: calc(var(--n) * 100svh); }
+    .zoom-stick { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+    .zoom-layer {
+      position: absolute; inset: 0;
+      background: #1a1a1a center / cover no-repeat;
+      will-change: transform, clip-path;
+    }
+    .zoom-layer::after { content: ""; position: absolute; inset: 0; background: #000; opacity: var(--dim, 0); }
+    .zoom-layer.ph { display: grid; place-items: end start; padding: 0 var(--pad) 88px; }
+    .zoom-layer.ph span { position: relative; z-index: 1; font: 500 12px/1 "Geist Mono", monospace; letter-spacing: .06em; text-transform: uppercase; color: rgba(12,12,12,.65); }
+    .zoom-name {
+      position: absolute; inset: 0; z-index: 50; display: grid; place-items: center; pointer-events: none;
+      font-size: clamp(64px, 15vw, 240px); font-weight: 500; letter-spacing: -0.06em; line-height: .86;
+      color: #f2f2f0; mix-blend-mode: difference;
+    }
+    .zoom-ui { position: absolute; left: var(--pad); right: var(--pad); bottom: 24px; z-index: 51; display: flex; justify-content: space-between; mix-blend-mode: difference; }
+    .zoom-ui .mono { color: #f2f2f0; }
+    .zoom-ui b { font-weight: 500; }
+
     .next { padding: clamp(64px, 10vw, 140px) var(--pad); display: grid; gap: 12px; }
     .next h2 { font-size: clamp(28px, 3.4vw, 48px); font-weight: 500; letter-spacing: -0.04em; color: var(--muted); }
 
@@ -116,8 +137,17 @@
     <span class="mono hint">Move your cursor</span>
   </section>
 
+  <!-- Experiment 02: zoom reveal. Each scroll step zooms the current shot and opens the next one from the centre.
+       Swap the placeholder list in ZOOM_IMAGES below for real KIASA shots. -->
+  <section class="zoom" id="zoom" aria-label="KIASA project gallery" style="--n:5">
+    <div class="zoom-stick">
+      <div class="zoom-name" aria-hidden="true">KIASA</div>
+      <div class="zoom-ui"><span class="mono">Experiment 02 · Scroll</span><span class="mono"><b>01</b> / 05</span></div>
+    </div>
+  </section>
+
   <section class="next">
-    <span class="mono">Experiment 02</span>
+    <span class="mono">Experiment 03</span>
     <h2>Next idea goes here.</h2>
   </section>
 
@@ -211,6 +241,83 @@
           requestAnimationFrame(loop);
         }
       }
+    })();
+  </script>
+
+  <script>
+    (function () {
+      // Real images: put paths here, e.g. '/work/kiasa/wide-01.jpg' (landscape works best). Empty = placeholders.
+      var ZOOM_IMAGES = [];
+      var LABELS = ['Hero', 'Product page', 'Configurator', 'Case studies', 'Mobile'];
+      var PH = ['#e9dcc6,#b98d5b', '#c98a4b,#7a4a22', '#f4efe6,#cfc3ad', '#dcd6cc,#8f877b', '#f0c48a,#a86b33'];
+
+      var section = document.getElementById('zoom');
+      var stick = section.querySelector('.zoom-stick');
+      var counter = section.querySelector('.zoom-ui b');
+      var n = ZOOM_IMAGES.length || LABELS.length;
+      section.style.setProperty('--n', n);
+      section.querySelector('.zoom-ui .mono:last-child').innerHTML = '<b>01</b> / ' + (n < 10 ? '0' : '') + n;
+      counter = section.querySelector('.zoom-ui b');
+
+      var layers = [];
+      for (var i = 0; i < n; i++) {
+        var el = document.createElement('div');
+        el.className = 'zoom-layer';
+        if (ZOOM_IMAGES.length) el.style.backgroundImage = 'url("' + ZOOM_IMAGES[i] + '")';
+        else { el.className += ' ph'; el.style.backgroundImage = 'linear-gradient(160deg,' + PH[i % PH.length] + ')'; el.innerHTML = '<span>KIASA · ' + LABELS[i % LABELS.length] + '</span>'; }
+        el.style.zIndex = i + 1;
+        stick.insertBefore(el, stick.firstChild);
+        layers.push(el);
+      }
+
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var ease = function (t) { return t * t * (3 - 2 * t); };
+      var last = -1, ticking = false;
+
+      function render() {
+        ticking = false;
+        var r = section.getBoundingClientRect();
+        var total = section.offsetHeight - window.innerHeight;
+        var p = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 0;
+        var pos = p * (n - 1);                 // 0 … n-1: which shot we are on, with the fraction in between
+        layers.forEach(function (el, i) {
+          var t = pos - i;                     // <0: still to come, 0…1: zooming away, >1: long gone
+          if (i > 0 && t < 0 && t > -1) {      // next shot opening from the centre
+            var k = ease(t + 1);
+            var inset = ((1 - k) * 38).toFixed(2);
+            el.style.clipPath = 'inset(' + inset + '% ' + inset + '% ' + inset + '% ' + inset + '% round ' + ((1 - k) * 24).toFixed(1) + 'px)';
+            el.style.transform = 'scale(' + (1.25 - .25 * k).toFixed(4) + ')';
+            el.style.setProperty('--dim', 0);
+            el.style.visibility = 'visible';
+          } else if (t >= 0 && t < 1) {        // current shot keeps growing and darkens as the next one takes over
+            el.style.clipPath = 'none';
+            el.style.transform = 'scale(' + (1 + .3 * ease(t)).toFixed(4) + ')';
+            el.style.setProperty('--dim', (.55 * ease(t)).toFixed(3));
+            el.style.visibility = 'visible';
+          } else if (i === n - 1 && t >= 0) {  // last shot rests full screen
+            el.style.clipPath = 'none'; el.style.transform = 'none'; el.style.setProperty('--dim', 0); el.style.visibility = 'visible';
+          } else {
+            el.style.visibility = 'hidden';
+          }
+        });
+        var cur = Math.min(n - 1, Math.round(pos));
+        if (cur !== last) { counter.textContent = (cur + 1 < 10 ? '0' : '') + (cur + 1); last = cur; }
+      }
+      function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(render); } }
+
+      if (reduce) {
+        // Calm version: plain cross-fade, no zoom
+        render = (function (orig) { return function () {
+          ticking = false;
+          var r = section.getBoundingClientRect(), total = section.offsetHeight - window.innerHeight;
+          var cur = Math.min(n - 1, Math.max(0, Math.round((total > 0 ? -r.top / total : 0) * (n - 1))));
+          layers.forEach(function (el, i) { el.style.visibility = i === cur ? 'visible' : 'hidden'; });
+          counter.textContent = (cur + 1 < 10 ? '0' : '') + (cur + 1);
+        }; })(render);
+      }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll);
+      render();
     })();
   </script>
 </body>
