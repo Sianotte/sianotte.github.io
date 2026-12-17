@@ -289,7 +289,7 @@
        the front photo flips up over its top edge to show the next. Swap the placeholders in FLIP_IMAGES below. -->
   <section class="flip" id="flip" aria-label="KIASA photo stack" style="--n:6">
     <div class="flip-stick">
-      <div class="flip-head"><span class="mono">09 · The process</span><h2>From brief <span>to launch.</span></h2></div>
+      <div class="flip-head"><span class="mono">09 · The pages</span><h2>Every page, <span>its own mood.</span></h2></div>
       <div class="flip-scene" aria-hidden="true"></div>
       <div class="flip-ui"><span class="mono">Scroll</span><span class="mono"><b>01</b> / 06</span></div>
     </div>
@@ -310,7 +310,7 @@
         <div class="fs-row"><div class="fs-slide"><div class="fs-track"></div></div></div>
         <div class="fs-row"><div class="fs-slide"><div class="fs-track"></div></div></div>
       </div>
-      <span class="mono fs-head">11 · On mobile</span>
+      <span class="mono fs-head">11 · The details</span>
       <div class="fs-card"></div>
       <div class="fs-ui"><span class="mono">Scroll</span><span class="mono"><b>01</b> / 05</span></div>
     </div>
@@ -470,7 +470,7 @@
           var t = pos - i;                     // <0: still to come, 0…1: zooming away, >1: long gone
           if (i > 0 && t < 0 && t > -1) {      // next shot opening from the centre
             var k = ease(t + 1);
-            var inset = ((1 - k) * 38).toFixed(2);
+            var inset = ((1 - k) * 44).toFixed(2);   // start as a small rectangle (12% of the frame)
             el.style.clipPath = 'inset(' + inset + '% ' + inset + '% ' + inset + '% ' + inset + '% round ' + ((1 - k) * 24).toFixed(1) + 'px)';
             el.style.transform = 'scale(' + (1.25 - .25 * k).toFixed(4) + ')';
             el.style.setProperty('--dim', 0);
@@ -835,9 +835,9 @@
       render();
     }
     // Experiment 11: portrait 3:4 shots, card turns left-right. Real images: '/work/kiasa/flip-01.jpg' etc.
-    initFlip('fs', { axis: 'rotateY', images: ['/work/kiasa/mobile-01.jpg', '/work/kiasa/mobile-02.jpg', '/work/kiasa/mobile-03.jpg', '/work/kiasa/mobile-04.jpg', '/work/kiasa/mobile-05.jpg'], titles: ['Case study', 'Review', 'Result', 'Gallery', 'Challenge'] });
+    initFlip('fs', { axis: 'rotateY', images: ['/work/kiasa/mobile-01.jpg', '/work/kiasa/mobile-02.jpg', '/work/kiasa/mobile-03.jpg', '/work/kiasa/mobile-04.jpg', '/work/kiasa/mobile-05.jpg'], titles: ['Control', 'Black', 'Soft Beige', 'IKON Bar', 'Hybrid'] });
     // Experiment 12: landscape 16:10 shots, card turns top-over-bottom. Real images: '/work/kiasa/flip-wide-01.jpg' etc.
-    initFlip('fs2', { axis: 'rotateX', images: ['/work/kiasa/desktop-01.jpg', '/work/kiasa/desktop-02.jpg', '/work/kiasa/desktop-03.jpg', '/work/kiasa/desktop-04.jpg', '/work/kiasa/desktop-05.jpg'], titles: ['Homepage', 'IKON', 'Yoga Balance', 'Hot yoga', 'Pilates'] });
+    initFlip('fs2', { axis: 'rotateX', images: ['/work/kiasa/desktop-01.jpg', '/work/kiasa/desktop-02.jpg', '/work/kiasa/desktop-03.jpg', '/work/kiasa/desktop-04.jpg', '/work/kiasa/desktop-05.jpg'], titles: ['Homepage', 'IKON', 'Why infrared', 'Hot yoga', 'Wellness'] });
   </script>
 </body>
 </html>
