@@ -603,7 +603,7 @@
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
 
-    const W = 1.5, H = 2.0, GAP = 0.5, STEP = H + GAP;   // poster size and spacing, in scene units
+    const W = 2.4, H = 2.0, GAP = 0.5, STEP = H + GAP;   // poster size and spacing, in scene units
 
     function placeholderTexture(i) {
       const c = document.createElement('canvas'); c.width = 600; c.height = 800;
@@ -646,7 +646,7 @@
         #include <colorspace_fragment>
       }`;
 
-    const geo = new THREE.PlaneGeometry(W, H, 32, 48);
+    const geo = new THREE.PlaneGeometry(W, H, 48, 40);
     const loader = new THREE.TextureLoader();
     const posters = [];
     for (let i = 0; i < n; i++) {
@@ -666,7 +666,7 @@
       const w = stick.clientWidth, h = stick.clientHeight;
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
-      camera.position.z = w < 760 ? 8.2 : 6.4;          // pull back on phones so the poster fits
+      camera.position.z = w < 760 ? 10.5 : 6.6;          // pull back on phones so the poster fits
       camera.updateProjectionMatrix();
       draw();
     }
