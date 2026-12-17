@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>All works · Sianotte Design Studio</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0c0c0c;
+      --fg: #f2f2f0;
+      --muted: #7d7d78;
+      --line: rgba(242, 242, 240, 0.14);
+      --pad: clamp(24px, 4vw, 48px);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { overflow-x: clip; }
+    body {
+      background: var(--bg); color: var(--fg);
+      font-family: "Geist", "Helvetica Neue", Arial, sans-serif;
+      letter-spacing: -0.01em; -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    .mono { font-family: "Geist Mono", ui-monospace, Menlo, monospace; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+
+    /* top bar */
+    .bar {
+      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; align-items: start;
+      padding: 18px var(--pad); border-bottom: 1px solid var(--line);
+    }
+    .bar b { display: block; font-weight: 500; font-size: 14px; letter-spacing: -0.01em; }
+    .bar span { font-size: 13px; color: #c9c9c4; }
+    .bar .brand { font-weight: 500; font-size: 16px; }
+    .bar > :last-child { justify-self: end; text-align: right; }
+
+    /* layout */
+    .works { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; padding: 28px var(--pad) 120px; }
+    .side { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; justify-content: center; padding-bottom: 8vh; }
+    .side .mono { margin-bottom: 18px; }
+    .title {
+      font-size: clamp(48px, 6.6vw, 124px); font-weight: 500; letter-spacing: -0.06em; line-height: .9;
+      max-width: 100%; overflow-wrap: break-word; padding-right: 12px;
+    }
+    .title sup { display: inline-block; vertical-align: top; position: relative; top: .1em; font-size: .24em; letter-spacing: -0.02em; font-weight: 400; margin-left: .14em; color: #c9c9c4; }
+    .title .t { display: inline-block; }
+    .meta { margin-top: 26px; display: flex; gap: 18px; }
+    .meta b { font-weight: 500; color: var(--fg); }
+
+    .list { display: grid; gap: 28px; }
+    .case { display: block; }
+    .frame {
+      position: relative; aspect-ratio: 5 / 4; border-radius: 8px; overflow: hidden; background: #161616;
+    }
+    .frame .bg, .frame .inset { position: absolute; will-change: transform; }
+    .frame .bg { inset: -10% 0; background: center / cover no-repeat; }
+    .frame .inset {
+      left: 50%; top: 50%; width: 48%; aspect-ratio: 4 / 3; margin-left: -24%;
+      border-radius: 6px; overflow: hidden; background: #222 center / cover no-repeat;
+      box-shadow: 0 24px 60px rgba(0,0,0,.45);
+      transition: width .6s cubic-bezier(.2,.8,.2,1), margin .6s cubic-bezier(.2,.8,.2,1);
+    }
+    .case:hover .inset { width: 54%; margin-left: -27%; }
+    .cap { display: flex; justify-content: space-between; padding-top: 12px; font-size: 15px; }
+    .cap span:last-child { color: #c9c9c4; }
+
+    /* cursor */
+    .has-mf, .has-mf * { cursor: none !important; }
+    .mf-cursor.-exclusion:before { background: #fff; }
+    .mf-cursor.-text { mix-blend-mode: normal; }
+    .mf-cursor.-text:before { background: var(--fg); opacity: 1; }
+    .mf-cursor-text { color: var(--bg); font: 500 12px/1 "Geist Mono", monospace; letter-spacing: .04em; text-transform: uppercase; }
+
+    @media (max-width: 860px) {
+      .bar { grid-template-columns: 1fr 1fr; }
+      .bar > :nth-child(2) { display: none; }
+      .works { grid-template-columns: 1fr; padding-top: 0; }
+      .side { position: sticky; top: 0; z-index: 5; height: auto; padding: 22px 0 18px; background: linear-gradient(var(--bg) 78%, rgba(12,12,12,0)); }
+      .title { font-size: clamp(38px, 11vw, 72px); }
+      .side .mono { margin-bottom: 8px; }
+      .meta { margin-top: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="bar">
+    <a class="brand" href="/">Sianotte®</a>
+    <div><b>Quick links</b><span><a href="/">Home</a>, <a href="/#work">Work</a>, <a href="mailto:info@sianotte.com">Contact</a></span></div>
+    <div><b>Based in Paris</b><span>Design engineer · Shopify &amp; Framer</span></div>
+  </header>
+
+  <main class="works">
+    <aside class="side">
+      <span class="mono" id="eyebrow">Selected work</span>
+      <h1 class="title"><span class="t" id="title">All Works</span><sup id="sup">(09)</sup></h1>
+      <div class="meta mono"><span id="tag">Scroll to explore</span></div>
+    </aside>
+
+    <div class="list" id="list"></div>
+  </main>
+
+  <script>
+    (function () {
+      // Each case: name, tag, file stem in /work/works/ (inset = <stem>.jpg, background = <stem>-bg.jpg), optional link
+      var CASES = [
+        { name: 'Neurovision', tag: 'AI wearable · Landing page', stem: 'neurovision' },
+        { name: 'Kajimono', tag: 'Jiu-Jitsu gear · E-commerce', stem: 'kajimono' },
+        { name: '8blocks', tag: 'Crypto mining · Website', stem: '8blocks' },
+        { name: 'KIASA', tag: 'Infrared heating · Shopify', stem: 'kiasa' },
+        { name: 'Web3 AI', tag: 'Web3 platform · Landing page', stem: 'web3' },
+        { name: 'BMW concept', tag: 'Automotive · Concept', stem: 'bmw' },
+        { name: 'Armor Tech', tag: 'Fintech security · SaaS', stem: 'armor-tech' },
+        { name: 'A1K', tag: 'AI verification · SaaS', stem: 'a1k' },
+        { name: 'Growfit', tag: 'Meal delivery · Shopify', stem: 'growfit' }
+      ];
+
+      var list = document.getElementById('list');
+      var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+      document.getElementById('sup').textContent = '(' + pad(CASES.length) + ')';
+
+      CASES.forEach(function (c, i) {
+        var a = document.createElement('a');
+        a.className = 'case';
+        a.href = c.link || '#';
+        a.setAttribute('data-cursor-text', 'View');
+        a.setAttribute('aria-label', c.name + ', ' + c.tag);
+        a.innerHTML =
+          '<div class="frame"><div class="bg" style="background-image:url(/work/works/' + c.stem + '-bg.jpg)"></div>' +
+          '<div class="inset" style="background-image:url(/work/works/' + c.stem + '.jpg)"></div></div>' +
+          '<div class="cap"><span>' + c.name + '</span><span>(' + pad(i + 1) + ')</span></div>';
+        if (!c.link) a.addEventListener('click', function (e) { e.preventDefault(); });
+        list.appendChild(a);
+      });
+
+      var cards = Array.prototype.slice.call(list.querySelectorAll('.case'));
+      var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // ---- 3: live title with scramble ----
+      var titleEl = document.getElementById('title'), supEl = document.getElementById('sup'), tagEl = document.getElementById('tag');
+      var glyphs = 'abcdeghknopqrsuvxyz0123456789+=/';
+      var current = -1, scrambleRaf = 0;
+      function scrambleTo(text) {
+        cancelAnimationFrame(scrambleRaf);
+        if (reduce) { titleEl.textContent = text; return; }
+        var t0 = performance.now(), per = 32, last = 0;
+        (function tick(now) {
+          var t = now - t0;
+          if (now - last > 40) {
+            last = now;
+            var out = '';
+            for (var i = 0; i < text.length; i++) out += (t >= 60 + i * per || text[i] === ' ') ? text[i] : glyphs[(Math.random() * glyphs.length) | 0];
+            titleEl.textContent = out;
+          }
+          if (t < 60 + text.length * per + 40) scrambleRaf = requestAnimationFrame(tick); else titleEl.textContent = text;
+        })(t0);
+      }
+      function setActive(i) {
+        if (i === current) return;
+        current = i;
+        if (i < 0) { scrambleTo('All Works'); supEl.textContent = '(' + pad(CASES.length) + ')'; tagEl.textContent = 'Scroll to explore'; return; }
+        scrambleTo(CASES[i].name);
+        supEl.textContent = '(' + pad(i + 1) + '/' + pad(CASES.length) + ')';
+        tagEl.textContent = CASES[i].tag;
+      }
+
+      // ---- 1: parallax depth ----
+      var ticking = false;
+      function render() {
+        ticking = false;
+        var vh = innerHeight, mid = vh / 2, best = -1, bestD = Infinity;
+        cards.forEach(function (card, i) {
+          var r = card.getBoundingClientRect();
+          if (r.bottom < -100 || r.top > vh + 100) return;
+          var center = r.top + r.height / 2;
+          var p = Math.max(-1, Math.min(1, (center - mid) / (vh / 2 + r.height / 2)));   // -1 above … 1 below
+          if (!reduce) {
+            card.querySelector('.bg').style.transform = 'translate3d(0,' + (p * 7).toFixed(2) + '%,0) scale(1.08)';
+            card.querySelector('.inset').style.transform = 'translate3d(0,' + (-50 - p * 22).toFixed(2) + '%,0)';
+          }
+          var d = Math.abs(center - mid);
+          if (r.top < vh * .7 && r.bottom > vh * .3 && d < bestD) { bestD = d; best = i; }
+        });
+        setActive(scrollY < 40 ? -1 : best);
+      }
+      cards.forEach(function (c) { c.querySelector('.inset').style.transform = 'translate3d(0,-50%,0)'; });
+      function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(render); } }
+      addEventListener('scroll', onScroll, { passive: true });
+      addEventListener('resize', onScroll);
+      render();
+    })();
+  </script>
+  <script>
+    // ---- 5: "View" cursor (only mouse devices, no reduced motion) ----
+    (function () {
+      if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/vendor/mouse-follower.min.css'; document.head.appendChild(css);
+      function load(src, cb) { var sc = document.createElement('script'); sc.src = src; sc.onload = cb; document.head.appendChild(sc); }
+      addEventListener('load', function () {
+        load('/vendor/gsap.min.js', function () {
+          load('/vendor/mouse-follower.min.js', function () {
+            MouseFollower.registerGSAP(gsap);
+            new MouseFollower({ className: 'mf-cursor -exclusion', speed: 0.55, stateDetection: { '-pointer': 'a, button' } });
+            document.documentElement.classList.add('has-mf');
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
